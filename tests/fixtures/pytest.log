@@ -1,0 +1,8 @@
+collected 13 items
+tests/test_config.py ............F
+
+Traceback (most recent call last):
+  File "ebuild/config.py", line 12, in load
+    return parse(raw)
+ValueError: bad key
+1 failed, 12 passed in 0.31s

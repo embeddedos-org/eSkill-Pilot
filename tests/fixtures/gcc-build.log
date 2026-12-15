@@ -1,0 +1,36 @@
+make[1]: Entering directory '/build/eos'
+cc -c src/init.c -o build/init.o
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+src/tasks.c:7:1: error: 'task_t' was not declared in this scope
+/usr/bin/ld: build/main.o: in function `main':
+main.c:(.text+0x1c): undefined reference to `eos_init'
+collect2: error: ld returned 1 exit status
+make: *** [Makefile:20: all] Error 1
