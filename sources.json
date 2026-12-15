@@ -1,0 +1,89 @@
+{
+  "_comment": "Pinned upstream skills. install.sh clones each repo at `commit` into vendor/<name>. skill_path is relative to the repo root.",
+  "skills": [
+    {
+      "name": "teardown",
+      "repo": "https://github.com/elvarofficial/teardown",
+      "commit": "a91262ac1109051e014662d42ecb0b7bc1f113b1",
+      "skill_path": ".",
+      "license": "MIT",
+      "needs": [
+        "node",
+        "npm deps (three, esbuild, playwright)",
+        "playwright chromium",
+        "python3 (score)"
+      ]
+    },
+    {
+      "name": "anatomy",
+      "repo": "https://github.com/wheresryan22/anatomy",
+      "commit": "1482e8469b0a9e0d8cc18ea2740a01423d29ae80",
+      "skill_path": ".",
+      "license": "MIT",
+      "needs": [
+        "node >= 20.10",
+        "Chrome or Chromium (checks)"
+      ]
+    },
+    {
+      "name": "factory",
+      "repo": "https://github.com/AirsupHQ/factory-skill",
+      "commit": "9fde7554e6a30e77ea1008dec08f2ba8d8d37f27",
+      "skill_path": ".",
+      "license": "MIT",
+      "needs": [
+        "node"
+      ]
+    },
+    {
+      "name": "anima",
+      "repo": "https://github.com/Garinmckayl/anima",
+      "commit": "688e6b611868b8a87cb6146442fb5d8c0711d5af",
+      "skill_path": ".",
+      "license": "MIT",
+      "needs": [
+        "node",
+        "Chrome or Chromium (checks)"
+      ]
+    },
+    {
+      "name": "tinycharts",
+      "repo": "https://github.com/tunglt1810/tinycharts",
+      "commit": "be8a26ff3dd01be8416884047e01d65ecf230905",
+      "skill_path": "tinycharts",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "needs": [
+        "bun"
+      ]
+    },
+    {
+      "name": "seecode",
+      "repo": "https://github.com/Aryanutkarsh/SeeCode",
+      "commit": "99252b42731e049fc1bbe093c4e508450750b0c7",
+      "skill_path": "skills/seecode",
+      "license": "MIT",
+      "needs": [
+        "node >= 20"
+      ]
+    },
+    {
+      "name": "sales",
+      "repo": "https://github.com/ethanplusai/sellbird",
+      "commit": "b9787e43dd06f75fb000b42aab8cd611fd93abb4",
+      "skill_path": "skills",
+      "sparse": [
+        "skills"
+      ],
+      "mode": "knowledge",
+      "license": "AGPL-3.0",
+      "needs": [],
+      "note": "Only the skills/ Markdown playbooks are checked out (sparse). The Sellbird platform itself is not installed or run."
+    }
+  ],
+  "builtin": [
+    {
+      "name": "ui-ux",
+      "path": "skills/ui-ux/CARD.md"
+    }
+  ]
+}
