@@ -1,76 +1,97 @@
 # SkillPilot Nexus
 
-**One skill installed, seven skills available, about 1,000 fewer tokens on every turn.**
+**One skill installed. 117 curated skills routed by domain, ~480 searchable. About 8,600 fewer tokens on every turn.**
 
-Agent Skills cost tokens in two ways. Each installed skill's *description* goes into every turn. Its *body* loads only when the skill is used. Install six visual-explainer skills directly and you pay about 1.1k tokens per turn before you ask for anything. SkillPilot Nexus installs one router skill (about 110 tokens per turn). The router picks the right skill for the task and loads only that one.
+Agent Skills cost tokens in two ways. Each installed skill's *description* goes into every turn; its *body* loads only when the skill is used. Installing the 108 routed upstream skills directly would cost about 8.7k tokens per turn before you ask for anything. SkillPilot Nexus installs one router skill (about 110 tokens per turn). The router picks a domain, then one skill, and loads only that.
 
 ```
-agent turn ── sees 1 description (~110 tok) ── task matches ── router (~1.2k tok)
-                                                                  └─ ONE skill's SKILL.md
-                                                                       └─ only the references it names
+agent turn ── 1 description (~110 tok) ── task matches ── router (~1.3k tok)
+                                                            └─ one domain index (0.3-1.1k tok)
+                                                                 └─ ONE skill's SKILL.md (or find-skill for the long tail)
 ```
 
-## Skills
+## Domains
 
-| Skill | Makes | Upstream | License |
-|---|---|---|---|
-| `teardown` | interactive 3D machine you can take apart, plus 60 fps film | [elvarofficial/teardown](https://github.com/elvarofficial/teardown) | MIT |
-| `anatomy` | detailed isometric SVG of a technical object | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT |
-| `factory` | factory as a live 3D discrete event simulation | [AirsupHQ/factory-skill](https://github.com/AirsupHQ/factory-skill) | MIT |
-| `anima` | sourced isometric biology and pharmacology figures | [Garinmckayl/anima](https://github.com/Garinmckayl/anima) | MIT |
-| `tinycharts` | hand-drawn clickable statechart sheets | [tunglt1810/tinycharts](https://github.com/tunglt1810/tinycharts) | PolyForm Noncommercial |
-| `seecode` | animated diagrams and charts from a JSON spec | [Aryanutkarsh/SeeCode](https://github.com/Aryanutkarsh/SeeCode) | MIT |
-| `sales` | B2B outreach drafts from Sellbird's playbooks | [ethanplusai/sellbird](https://github.com/ethanplusai/sellbird) (`skills/` only) | AGPL-3.0 |
-| `ui-ux` | UI layout and accessibility checklist | built in | |
+| Domain | Examples of routed skills | Upstream |
+|---|---|---|
+| ui-design | `ui-ux-pro-max`, `impeccable`, `taste`, `design-md`, `frontend-design`, `web-design-guidelines` | uipro, impeccable, taste-skill, awesome-design-md, anthropics, vercel |
+| frontend | `shadcn`, `heroui-*`, `daisyui`, `magic-ui`, `ui-styling`, `react-best-practices` | shadcn, heroui, daisyui, magicui, uipro, vercel, ECC |
+| animation | `motion-foundations`, `motion-patterns`, `react-view-transitions` | ECC, vercel |
+| brand-graphics | `brand`, `design`, `banner-design`, `slides`, `theme-factory` | uipro, anthropics |
+| visuals | `teardown`, `anatomy`, `factory`, `anima`, `tinycharts`, `seecode`, `algorithmic-art` | 6 single repos, anthropics |
+| engineering | `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `to-spec`, `gh-fix-ci` | superpowers, mattpocock, openai, anthropics |
+| architecture | `system-architect`, `api-design`, `database-migrations`, `codebase-design`, `kubernetes-patterns` | built in, ECC, mattpocock |
+| quality | `web-qa`, `webapp-testing`, `playwright`, `accessibility`, `security-threat-model` | built in, anthropics, openai, ECC |
+| documents | `local-files`, `docx`, `xlsx`, `pptx`, `pdf`, `internal-comms` | built in, anthropics |
+| business | `sales`, `market-research`, `marketing-campaign`, `seo`, `investor-materials` | sellbird, ECC |
+| tokens | `log-trim`, `repo-map`, `code-first`, `context-handoff`, `token-stats` | built in, ECC |
+
+Full rows with folders and body costs: [router/domains/](router/domains/). Department → domain map and approval rules: [router/departments.md](router/departments.md). What was evaluated and why each repo was or wasn't adopted: [integrations/skill-library.md](integrations/skill-library.md).
+
+**Long tail:** `node scripts/find-skill.mjs "terraform modules"` searches every installed skill (all 328 ECC skills, all suites) and prints the top 5 with folder and cost.
+
+### Built-in token savers (scripts tested by `node scripts/test.mjs`)
+
+| Skill | Does |
+|---|---|
+| `log-trim` | build/test/simulator log → errors with context, repeats collapsed (341 → 15 lines on the gcc fixture) |
+| `repo-map` | repo map (dirs, symbols, includes) and diff map (touched functions) |
+| `local-files` | PDF pages, DOCX/XLSX/PPTX text, OCR, image resize/convert/dedupe, locally |
+| `code-first` | code → tool → smallest-model ladder; budgets and stop rules |
+| `context-handoff` | compact `handoff.md` for /compact, new sessions and subagents |
+| `token-stats` | real token usage per session from Claude Code transcripts |
 
 ## Install
 
 Needs `git` and `node`. Individual skills have their own needs (see `skills/<name>/CARD.md`).
 
 ```bash
-git clone https://github.com/srpatcha/skillpilot-nexus.git
-cd skillpilot-nexus
-scripts/install.sh            # all skills; or: --only seecode,anatomy
-node scripts/measure.mjs      # token estimate
+git clone git@github.com:embeddedos-org/eSkill-Pilot.git
+cd eSkill-Pilot
+scripts/install.sh                      # everything (~430 MB in vendor/, measured 2026-12-14)
+scripts/install.sh --only uipro,shadcn  # or pick sources; suite skill names also work
+node scripts/measure.mjs                # token estimate
 ```
 
-`install.sh` fetches each skill at the commit pinned in `sources.json` into `vendor/` (gitignored). It writes the router to `~/.claude/skills/skillpilot-nexus/SKILL.md`; use `--skills-dir DIR` to target another agent's skills folder. Re-running is safe: skills already at their pinned commit are skipped. If an upstream skill is *also* installed directly, the script warns you, because that cancels the saving.
+`install.sh` fetches each source at the commit pinned in `sources.json` into `vendor/` (gitignored), using sparse checkouts where only a skills folder is needed. Suites (several skills from one repo) share one checkout. It writes the router to `~/.claude/skills/skillpilot-nexus/SKILL.md`; use `--skills-dir DIR` for another agent. Re-running skips sources already at their pin. If a routed skill is *also* installed directly in the skills dir, the script warns: that cancels the saving.
 
 ## Measured
 
-`node scripts/measure.mjs` on the pinned commits (estimate: chars / 4):
+`node scripts/measure.mjs` with all sources installed (estimate: chars / 4):
 
 | | tokens |
 |---|---|
-| Descriptions, 6 skills installed directly (paid every turn) | ~1,124 |
-| Description, Nexus router (paid every turn) | ~112 |
-| **Saving per turn** | **~1,012** |
-| Router body (paid once per routed task) | ~1,228 |
-| Skill bodies (paid only for the chosen skill) | 1.0k-8.4k |
+| Descriptions of the 108 routed upstream skills, installed directly (every turn) | ~8,697 |
+| Description, Nexus router (every turn) | ~109 |
+| **Saving per turn** | **~8,588** |
+| Router body + one domain index (once per routed task) | ~1,500-2,300 |
+| Skill body (only the chosen one) | 0.3k-8.4k |
 
-These are static estimates. Billed savings depend on your agent, prompt caching and how often the router fires. To measure them, compare token counts from real sessions.
+Static estimates. Billed savings depend on the agent, prompt caching and how often the router fires; measure real sessions with `token-stats`.
 
 ## Layout
 
 ```
-CORE/          MASTER.md (index), CONTEXT.md, TOKEN-RULES.md
-skill/         SKILL.md: the router, the only skill that gets installed
-skills/<name>/ CARD.md: use for / not for / needs / cost
-router/        skill-detection.md (signals), task-routing.md (example prompts)
-memory/        project-summary.md (decisions log)
-integrations/  token-tools.md (RTK, Headroom, LLMLingua, TOON, lean-ctx)
-scripts/       install.sh, check.mjs, measure.mjs
-sources.json   pinned upstream repos
+CORE/            MASTER.md (index), CONTEXT.md, TOKEN-RULES.md, PLATFORM.md (company-platform roadmap)
+skill/SKILL.md   the router, the only skill that gets installed
+router/domains/  one index per domain: task → skill → folder → cost
+router/          departments.md, skill-detection.md (domain signals), task-routing.md (eval prompts)
+skills/<name>/   CARD.md per skill or suite; built-in scripts live here too
+scripts/         install.sh, check.mjs, test.mjs, measure.mjs, find-skill.mjs
+integrations/    skill-library.md, token-tools.md, embeddedos-token-plan.md
+sources.json     pinned upstream repos, suites, built-ins
+tests/           fixtures for test.mjs
 ```
 
 ## Develop
 
 ```bash
-node scripts/check.mjs   # router frontmatter, cards, routes, links, vendor pins
+node scripts/check.mjs   # router, domain rows match sources.json dirs, cards, examples, links, pins
+node scripts/test.mjs    # built-in scripts + find-skill ranking (needs git, rg, python3, vendor/)
 ```
 
 To add a skill, see "Adding a skill" in [CORE/CONTEXT.md](CORE/CONTEXT.md).
 
 ## Licenses
 
-This repo contains only routing, cards and scripts. Upstream skills are fetched from their own repositories and keep their own licenses: see [THIRD_PARTY.md](THIRD_PARTY.md). `tinycharts` is for noncommercial use only.
+This repo contains only routing, cards and scripts. Upstream skills are fetched from their own repositories and keep their own licenses: see [THIRD_PARTY.md](THIRD_PARTY.md). `tinycharts` is noncommercial only; `vercel-labs/agent-skills` states no license.

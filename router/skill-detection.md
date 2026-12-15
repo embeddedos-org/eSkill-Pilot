@@ -1,14 +1,17 @@
-# Skill detection signals
+# Domain detection signals
 
-Strong signals pick a skill on their own. Weak signals need a second one. Order of precedence is the tie-breaker list in [../skill/SKILL.md](../skill/SKILL.md).
+Step 1 of the router picks a domain; the domain file's tie-breakers pick the skill. Strong signals pick a domain on their own; anti-signals point elsewhere.
 
-| Skill | Strong signals | Weak signals | Anti-signals |
-|---|---|---|---|
-| teardown | take apart, cutaway, exploded view, 3D simulator, "how does this engine work" + interactive, film/video of a machine | machine, mechanism, gears | static figure, blog image |
-| anatomy | isometric illustration, technical figure, "Linear-style", explainer SVG, poster/print of an object | diagram of a device, premium drawing | body, organ, drug; 3D; video |
-| factory | factory, production line, plant, takt, throughput, bottleneck, WIP, units per day/hour | process, manufacturing | single machine internals |
-| anima | receptor, neuron, synapse, organ, cell, protein, drug mechanism, pharmacology, CRISPR | anatomy (of a body), biology | machine, software |
-| tinycharts | statechart, clickable sheet, events and states, hand-drawn, "play the process" | how something changes, kanban | commercial use; plain chart |
-| seecode | architecture diagram, flowchart, sequence, ER, UML, gantt, chart, sankey, Mermaid/DOT/PlantUML/D2/SQL/CSV, export PNG/SVG/MP4 | visualize, draw, diagram | physical object detail, biology |
-| ui-ux | screen, component, layout, design system, accessibility, UX review, landing page design | style, colors, spacing | data chart (seecode) |
-| sales | cold email, outreach, follow-up, objection, prospect, lead scoring, BANT, MEDDIC, LinkedIn message | email copy, pitch | sending, automation, scraping |
+| Domain | Strong signals | Anti-signals |
+|---|---|---|
+| ui-design | looks generic, polish, redesign, art direction, palette, font pairing, "like <brand>", UX review, Figma | writing component code only |
+| frontend | component, React, Next.js, shadcn, HeroUI, daisyUI, Tailwind, React Native, tokens, re-render, bundle | visual direction undecided |
+| animation | animate, transition, motion, spring, gesture, drag, scroll animation, GSAP | static design |
+| brand-graphics | brand voice, logo, icon set, banner, cover image, slide/pitch deck (HTML), theme | .pptx file (documents) |
+| visuals | diagram, chart, flowchart, architecture diagram, 3D, isometric, take apart, factory, biology, generative art | UI screens |
+| engineering | plan, spec, tickets, TDD, bug, test failure, review, PR, CI, worktree, MCP server, skill, CLI, notebook | system design (architecture) |
+| architecture | system design, scale, API design, database, schema, migration, cache, queue, Docker, Kubernetes, ADR | a single bug (engineering) |
+| quality | accessibility, WCAG, Lighthouse, E2E, Playwright, browser test, security review, threat model | writing features |
+| documents | PDF, Word, docx, Excel, xlsx, PowerPoint, pptx, extract, OCR, memo, newsletter | HTML slides (brand-graphics) |
+| business | cold email, prospect, market research, competitors, campaign, SEO, investor, pitch content | sending or posting |
+| tokens | huge log, new repo, what changed, context limit, handoff, token usage, cheaper model | short task in a known file |

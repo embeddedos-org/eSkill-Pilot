@@ -1,36 +1,55 @@
 #!/usr/bin/env node
-// Validate the repo: router frontmatter, every skill has a card and a route,
-// Markdown links resolve, vendored commits match their pins.
+// Validate the repo: router frontmatter, domain indexes, cards, routing examples,
+// Markdown links, vendored commits.
 // Usage: node scripts/check.mjs        (exit 1 on any failure)
 
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { description } from "./lib.mjs";
+import { description, skillDirs } from "./lib.mjs";
 
 const HOME = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = JSON.parse(readFileSync(join(HOME, "sources.json"), "utf8"));
 const fails = [];
 const ok = (cond, msg) => { if (!cond) fails.push(msg); };
+const read = (...p) => readFileSync(join(HOME, ...p), "utf8");
 
 // 1. router skill
-const router = readFileSync(join(HOME, "skill", "SKILL.md"), "utf8");
+const router = read("skill", "SKILL.md");
 ok(/^---\nname: skillpilot-nexus\n/.test(router), "skill/SKILL.md: frontmatter must start with name: skillpilot-nexus");
 const desc = description(router);
 ok(desc.length > 0, "skill/SKILL.md: missing description");
 ok(desc.length <= 1024, `skill/SKILL.md: description is ${desc.length} chars (limit 1024)`);
 
-// 2. every skill has a card, a route row and a SKILL_DIR row
-const names = [...src.skills.map((s) => s.name), ...src.builtin.map((b) => b.name)];
-for (const n of names) {
-  ok(existsSync(join(HOME, "skills", n, "CARD.md")), `skills/${n}/CARD.md missing`);
-  ok(router.includes(`| \`${n}\` |`), `skill/SKILL.md: no routing row for ${n}`);
-  ok(new RegExp(`^\\| ${n} \\| `, "m").test(router), `skill/SKILL.md: no SKILL_DIR row for ${n}`);
-  ok(readFileSync(join(HOME, "router", "task-routing.md"), "utf8").includes(`\`${n}\``), `router/task-routing.md: no example for ${n}`);
+// 2. every domain index is linked from the router
+const domainDir = join(HOME, "router", "domains");
+const domains = readdirSync(domainDir).filter((f) => f.endsWith(".md"));
+for (const f of domains) ok(router.includes(`router/domains/${f}`), `skill/SKILL.md: domain ${f} not linked`);
+const rows = domains.flatMap((f) => read("router", "domains", f).split("\n").filter((l) => l.startsWith("|")).map((l) => ({ f, l })));
+
+// 3. every routed skill: unique name, a domain row with the right dir, a card
+const all = [
+  ...src.skills.flatMap((e) => skillDirs(e).map((s) => ({ ...s, source: e.name }))),
+  ...src.builtin.map((b) => ({ name: b.name, dir: `skills/${b.name}`, source: b.name, builtin: true })),
+];
+const seen = new Set();
+for (const s of all) {
+  ok(!seen.has(s.name), `duplicate routed skill name: ${s.name}`);
+  seen.add(s.name);
+  const hit = rows.filter((r) => r.l.includes(`| \`${s.name}\` |`));
+  ok(hit.length > 0, `router/domains: no row for ${s.name}`);
+  for (const r of hit) ok(r.l.includes(`\`${s.dir}\``), `router/domains/${r.f}: row for ${s.name} must name dir \`${s.dir}\``);
+  ok(existsSync(join(HOME, "skills", s.name, "CARD.md")) || (!s.builtin && existsSync(join(HOME, "skills", s.source, "CARD.md"))),
+    `skills/${s.name}/CARD.md (or suite card skills/${s.source}/CARD.md) missing`);
 }
 
-// 3. relative Markdown links resolve (vendor/ and node_modules/ skipped)
+// 4. routing examples: every built-in, and every source by any of its names
+const examples = read("router", "task-routing.md");
+for (const b of src.builtin) ok(examples.includes(`\`${b.name}\``), `router/task-routing.md: no example for ${b.name}`);
+for (const e of src.skills) ok(skillDirs(e).some((s) => examples.includes(`\`${s.name}\``)), `router/task-routing.md: no example for source ${e.name}`);
+
+// 5. relative Markdown links resolve (vendor/ and node_modules/ skipped)
 function* mdFiles(dir) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     if ([".git", "vendor", "node_modules"].includes(e.name)) continue;
@@ -46,15 +65,17 @@ for (const f of mdFiles(HOME)) {
   }
 }
 
-// 4. vendored repos match their pinned commit
-for (const s of src.skills) {
-  const dir = join(HOME, "vendor", s.name);
+// 6. vendored repos match their pinned commit and contain each routed entry
+for (const e of src.skills) {
+  const dir = join(HOME, "vendor", e.name);
   if (!existsSync(join(dir, ".git"))) continue;
   const head = execFileSync("git", ["-C", dir, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  ok(head === s.commit, `vendor/${s.name} is at ${head.slice(0, 7)}, pinned ${s.commit.slice(0, 7)}`);
-  const entry = s.mode === "knowledge" ? "" : "SKILL.md";
-  ok(existsSync(join(dir, s.skill_path, entry)), `vendor/${s.name}/${s.skill_path}/${entry} missing`);
+  ok(head === e.commit, `vendor/${e.name} is at ${head.slice(0, 7)}, pinned ${e.commit.slice(0, 7)}`);
+  for (const s of skillDirs(e)) {
+    const entry = e.mode === "knowledge" ? s.dir : join(s.dir, "SKILL.md");
+    ok(existsSync(join(HOME, entry)), `${entry} missing`);
+  }
 }
 
 if (fails.length) { console.error(fails.map((m) => "FAIL " + m).join("\n")); process.exit(1); }
-console.log(`check passed: ${names.length} skills, router description ${desc.length} chars`);
+console.log(`check passed: ${all.length} routed skills in ${domains.length} domains, router description ${desc.length} chars`);

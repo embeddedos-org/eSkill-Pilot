@@ -11,9 +11,28 @@ SkillPilot Nexus does **not** include upstream code. `scripts/install.sh` fetche
 | tinycharts | https://github.com/tunglt1810/tinycharts | PolyForm Noncommercial 1.0.0 |
 | seecode | https://github.com/Aryanutkarsh/SeeCode | MIT |
 | sales | https://github.com/ethanplusai/sellbird (`skills/` only) | AGPL-3.0 |
+| ui-ux-pro-max, ui-styling, design-system, brand, design, banner-design, slides | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill (`.claude/skills/` only) | MIT |
 
 **tinycharts:** noncommercial use only. Required Notice: Copyright 2026 TLT (https://github.com/tunglt1810). License: https://polyformproject.org/licenses/noncommercial/1.0.0
 
 **sellbird:** if you modify its files and offer them to others over a network, AGPL-3.0 obligations apply to those files.
 
-Skill names and descriptions in `skills/*/CARD.md` are summaries written for this project.
+| impeccable | https://github.com/pbakaus/impeccable | Apache-2.0 |
+| taste | https://github.com/Leonxlnx/taste-skill | MIT |
+| design-md | https://github.com/VoltAgent/awesome-design-md | MIT |
+| anthropic (suite) | https://github.com/anthropics/skills | Apache-2.0 per skill folder; no repo-level license; doc-coauthoring has no license file |
+| vercel (suite) | https://github.com/vercel-labs/agent-skills | **no license stated** |
+| superpowers (suite) | https://github.com/obra/superpowers | MIT |
+| mattpocock (suite) | https://github.com/mattpocock/skills | MIT |
+| openai (suite) | https://github.com/openai/skills | Apache-2.0 per skill folder; figma-* under Figma's terms; notion-* © Notion (not routed) |
+| ecc (suite) | https://github.com/affaan-m/ECC | MIT |
+| shadcn | https://github.com/shadcn-ui/ui (`skills/shadcn`) | MIT |
+| magic-ui | https://github.com/magicuidesign/magicui (`skills/magic-ui`) | MIT |
+| heroui (suite) | https://github.com/heroui-inc/heroui (`skills/`) | Apache-2.0 |
+| daisyui | https://github.com/saadeghi/daisyui (`skills/daisyui`) | MIT |
+
+**No license stated (vercel-labs/agent-skills):** Nexus does not redistribute it; `install.sh` fetches it for local use. Check the owner's terms before commercial redistribution.
+
+**Per-skill licenses (anthropics, openai):** read the `LICENSE.txt` inside a skill folder before reusing its files.
+
+Skill names and descriptions in `skills/*/CARD.md` and `router/domains/*.md` are summaries written for this project.

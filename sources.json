@@ -1,5 +1,5 @@
 {
-  "_comment": "Pinned upstream skills. install.sh clones each repo at `commit` into vendor/<name>. skill_path is relative to the repo root.",
+  "_comment": "Pinned upstream skills. install.sh clones each repo at `commit` into vendor/<name>. skill_path is relative to the repo root. mode=suite: one checkout, each name in `provides` is a routed skill at <skill_path>/<name>/SKILL.md.",
   "skills": [
     {
       "name": "teardown",
@@ -78,12 +78,414 @@
       "license": "AGPL-3.0",
       "needs": [],
       "note": "Only the skills/ Markdown playbooks are checked out (sparse). The Sellbird platform itself is not installed or run."
+    },
+    {
+      "name": "uipro",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "8b1c52645dde6310ec1e2635b26ee59cd54a28c1",
+      "skill_path": ".claude/skills",
+      "sparse": [
+        ".claude/skills"
+      ],
+      "mode": "suite",
+      "provides": [
+        "ui-ux-pro-max",
+        "ui-styling",
+        "design-system",
+        "brand",
+        "design",
+        "banner-design",
+        "slides"
+      ],
+      "license": "MIT",
+      "needs": [
+        "python3 (search scripts)",
+        "node (brand, design-system scripts)",
+        "GEMINI_API_KEY + pip google-genai pillow (design: logo, icon, CIP generation only)"
+      ],
+      "note": "One checkout serves 7 routed skills: their SKILL.md files call siblings via ../<skill>/scripts, so they must share one folder. Only .claude/skills is checked out (sparse, ~10 MB)."
+    },
+    {
+      "name": "impeccable",
+      "repo": "https://github.com/pbakaus/impeccable",
+      "commit": "41a6f566f600a2519f80bb26ae4c17b4ce04693e",
+      "skill_path": ".claude/skills/impeccable",
+      "sparse": [
+        ".claude/skills/impeccable"
+      ],
+      "license": "Apache-2.0",
+      "needs": [
+        "node (its scripts)"
+      ]
+    },
+    {
+      "name": "taste",
+      "repo": "https://github.com/Leonxlnx/taste-skill",
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "skill_path": "skills/taste-skill",
+      "sparse": [
+        "skills/taste-skill"
+      ],
+      "license": "MIT",
+      "needs": [
+        "node (scripts/gate.mjs, copy-lint, photos, icons)"
+      ],
+      "note": "~35 MB: the skill uses its assets/ folder. Its frontmatter quality-gate hook runs only when Claude Code loads it as a normal skill, not through Nexus; run scripts/gate.mjs yourself."
+    },
+    {
+      "name": "design-md",
+      "repo": "https://github.com/VoltAgent/awesome-design-md",
+      "commit": "f263c872e7ca1d41581cfee762df0017ce9018cc",
+      "skill_path": "design-md",
+      "sparse": [
+        "design-md"
+      ],
+      "license": "MIT",
+      "needs": [],
+      "mode": "knowledge",
+      "note": "Knowledge only: one DESIGN.md per brand. Read one, never the folder."
+    },
+    {
+      "name": "anthropic",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "skill_path": "skills",
+      "sparse": [
+        "skills"
+      ],
+      "mode": "suite",
+      "provides": [
+        "frontend-design",
+        "webapp-testing",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf",
+        "mcp-builder",
+        "skill-creator",
+        "canvas-design",
+        "algorithmic-art",
+        "theme-factory",
+        "doc-coauthoring",
+        "internal-comms",
+        "web-artifacts-builder"
+      ],
+      "license": "Apache-2.0 per skill (LICENSE.txt); doc-coauthoring has none",
+      "needs": [
+        "python3",
+        "node",
+        "LibreOffice for some docx/xlsx/pptx steps"
+      ],
+      "note": "No repo-level license; each skill folder carries its own LICENSE.txt."
+    },
+    {
+      "name": "vercel",
+      "repo": "https://github.com/vercel-labs/agent-skills",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "skill_path": "skills",
+      "sparse": [
+        "skills"
+      ],
+      "mode": "suite",
+      "provides": [
+        "react-best-practices",
+        "composition-patterns",
+        "web-design-guidelines",
+        "react-view-transitions",
+        "react-native-skills",
+        "writing-guidelines",
+        "deploy-to-vercel"
+      ],
+      "license": "none stated",
+      "needs": [
+        "node"
+      ],
+      "note": "No license file in the repo: fetched for local use only, not redistributed. Check terms before commercial redistribution."
+    },
+    {
+      "name": "superpowers",
+      "repo": "https://github.com/obra/superpowers",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "skill_path": "skills",
+      "sparse": [
+        "skills"
+      ],
+      "mode": "suite",
+      "provides": [
+        "brainstorming",
+        "writing-plans",
+        "executing-plans",
+        "test-driven-development",
+        "systematic-debugging",
+        "verification-before-completion",
+        "requesting-code-review",
+        "receiving-code-review",
+        "subagent-driven-development",
+        "dispatching-parallel-agents",
+        "using-git-worktrees",
+        "finishing-a-development-branch",
+        "writing-skills"
+      ],
+      "license": "MIT",
+      "needs": [
+        "git"
+      ],
+      "note": "using-superpowers is not routed: it asks to load on every conversation, which defeats the router."
+    },
+    {
+      "name": "mattpocock",
+      "repo": "https://github.com/mattpocock/skills",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
+      "skill_path": "skills",
+      "sparse": [
+        "skills"
+      ],
+      "mode": "suite",
+      "provides": [
+        {
+          "name": "codebase-design",
+          "dir": "engineering/codebase-design"
+        },
+        {
+          "name": "improve-codebase-architecture",
+          "dir": "engineering/improve-codebase-architecture"
+        },
+        {
+          "name": "domain-modeling",
+          "dir": "engineering/domain-modeling"
+        },
+        {
+          "name": "to-spec",
+          "dir": "engineering/to-spec"
+        },
+        {
+          "name": "to-tickets",
+          "dir": "engineering/to-tickets"
+        },
+        {
+          "name": "wayfinder",
+          "dir": "engineering/wayfinder"
+        },
+        {
+          "name": "prototype",
+          "dir": "engineering/prototype"
+        },
+        {
+          "name": "matt-code-review",
+          "dir": "engineering/code-review"
+        },
+        {
+          "name": "grilling",
+          "dir": "productivity/grilling"
+        },
+        {
+          "name": "writing-for-agents",
+          "dir": "productivity/writing-for-agents"
+        },
+        {
+          "name": "git-guardrails",
+          "dir": "misc/git-guardrails-claude-code"
+        }
+      ],
+      "license": "MIT",
+      "needs": [],
+      "note": "Some skills expect the repo set up by setup-matt-pocock-skills (issue tracker, docs folder); they say so when they need it."
+    },
+    {
+      "name": "openai",
+      "repo": "https://github.com/openai/skills",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "skill_path": "skills/.curated",
+      "sparse": [
+        "skills/.curated"
+      ],
+      "mode": "suite",
+      "provides": [
+        "playwright",
+        "security-best-practices",
+        "security-threat-model",
+        "gh-fix-ci",
+        "gh-address-comments",
+        "jupyter-notebook",
+        "define-goal",
+        "cli-creator",
+        "figma-implement-design"
+      ],
+      "license": "Apache-2.0 per skill; figma-* under Figma's terms",
+      "needs": [
+        "gh (gh-*)",
+        "node + npx playwright (playwright)",
+        "Figma MCP server (figma-*)"
+      ],
+      "note": "Written for Codex; the instructions apply to Claude Code too. figma-implement-design needs the Figma MCP server."
+    },
+    {
+      "name": "ecc",
+      "repo": "https://github.com/affaan-m/ECC",
+      "commit": "c4c62511b968f32cba284b51437eff9eb7d5935f",
+      "skill_path": "skills",
+      "sparse": [
+        "skills"
+      ],
+      "mode": "suite",
+      "provides": [
+        "api-design",
+        "backend-patterns",
+        "database-migrations",
+        "postgres-patterns",
+        "redis-patterns",
+        "docker-patterns",
+        "kubernetes-patterns",
+        "deployment-patterns",
+        "hexagonal-architecture",
+        "architecture-decision-records",
+        "error-handling",
+        "e2e-testing",
+        "browser-qa",
+        "accessibility",
+        "frontend-a11y",
+        {
+          "name": "ecc-security-review",
+          "dir": "security-review"
+        },
+        "seo",
+        "motion-foundations",
+        "motion-patterns",
+        "motion-advanced",
+        "react-performance",
+        "market-research",
+        "deep-research",
+        "marketing-campaign",
+        "investor-materials",
+        "dashboard-builder",
+        "context-budget",
+        "token-budget-advisor",
+        "cost-aware-llm-pipeline",
+        "regex-vs-llm-structured-text"
+      ],
+      "license": "MIT",
+      "needs": [
+        "varies per skill"
+      ],
+      "note": "328 skills checked out; 30 are routed by domain, the rest are found with scripts/find-skill.mjs. Formerly everything-claude-code."
+    },
+    {
+      "name": "shadcn",
+      "repo": "https://github.com/shadcn-ui/ui",
+      "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "skill_path": "skills/shadcn",
+      "sparse": [
+        "skills/shadcn"
+      ],
+      "license": "MIT",
+      "needs": [
+        "node (npx shadcn)"
+      ]
+    },
+    {
+      "name": "magic-ui",
+      "repo": "https://github.com/magicuidesign/magicui",
+      "commit": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "skill_path": "skills/magic-ui",
+      "sparse": [
+        "skills/magic-ui"
+      ],
+      "license": "MIT",
+      "needs": [
+        "node"
+      ]
+    },
+    {
+      "name": "heroui",
+      "repo": "https://github.com/heroui-inc/heroui",
+      "commit": "6c75c9c64d93325548f2c2affa98aa404bceba37",
+      "skill_path": "skills",
+      "sparse": [
+        "skills"
+      ],
+      "mode": "suite",
+      "provides": [
+        "heroui-react",
+        "heroui-theming",
+        "heroui-native",
+        "heroui-migration"
+      ],
+      "license": "Apache-2.0",
+      "needs": [
+        "node"
+      ],
+      "note": "Pinned on the v3 default branch."
+    },
+    {
+      "name": "daisyui",
+      "repo": "https://github.com/saadeghi/daisyui",
+      "commit": "6b542047b900ec4c5a864c8397afc7486883b8be",
+      "skill_path": "skills/daisyui",
+      "sparse": [
+        "skills/daisyui"
+      ],
+      "license": "MIT",
+      "needs": []
     }
   ],
   "builtin": [
     {
       "name": "ui-ux",
       "path": "skills/ui-ux/CARD.md"
+    },
+    {
+      "name": "code-first",
+      "path": "skills/code-first/CARD.md"
+    },
+    {
+      "name": "log-trim",
+      "path": "skills/log-trim/CARD.md",
+      "needs": [
+        "node"
+      ]
+    },
+    {
+      "name": "repo-map",
+      "path": "skills/repo-map/CARD.md",
+      "needs": [
+        "node",
+        "git",
+        "ripgrep"
+      ]
+    },
+    {
+      "name": "local-files",
+      "path": "skills/local-files/CARD.md",
+      "needs": [
+        "python3",
+        "poppler (pdftotext)",
+        "tesseract",
+        "ImageMagick or sips",
+        "cwebp"
+      ]
+    },
+    {
+      "name": "context-handoff",
+      "path": "skills/context-handoff/CARD.md"
+    },
+    {
+      "name": "token-stats",
+      "path": "skills/token-stats/CARD.md",
+      "needs": [
+        "node"
+      ]
+    },
+    {
+      "name": "system-architect",
+      "path": "skills/system-architect/CARD.md"
+    },
+    {
+      "name": "web-qa",
+      "path": "skills/web-qa/CARD.md",
+      "needs": [
+        "node + npx",
+        "Chrome (run in your own terminal on macOS)"
+      ]
     }
   ]
 }

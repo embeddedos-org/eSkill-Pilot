@@ -10,6 +10,6 @@
 
 ## When editing Nexus
 1. The router description must stay short: it is paid on every turn. `check.mjs` enforces <= 1024 chars; aim for under 500.
-2. Every byte in `skill/SKILL.md` is paid on every routed task. Put detail in cards, not in the router.
+2. Every byte in `skill/SKILL.md` is paid on every routed task; every byte of a domain index on every task in that domain. Put detail in cards, not in the router. Keep each domain index under ~1k tok; split a domain before it grows past that.
 3. Measure before and after a change: `node scripts/measure.mjs`. Estimates are chars/4; confirm real savings by comparing session token counts.
 4. Don't stack compression layers that remove the same information. Check that the task still succeeds after each one.

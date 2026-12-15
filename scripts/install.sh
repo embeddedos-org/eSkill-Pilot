@@ -28,14 +28,25 @@ command -v node >/dev/null || { echo "node is required" >&2; exit 1; }
 
 run() { if [ "$DRY" = 1 ]; then echo "+ $*"; else "$@"; fi; }
 
-# name<TAB>repo<TAB>commit<TAB>sparse-paths (space separated, may be empty)
+# name<TAB>repo<TAB>commit<TAB>sparse-paths<TAB>provided-names (space separated, may be empty)
 node -e '
   const s = require(process.argv[1]);
-  for (const k of s.skills) console.log([k.name, k.repo, k.commit, (k.sparse || []).join(" ")].join("\t"));
-' "$NEXUS_HOME/sources.json" | while IFS=$'\t' read -r name repo commit sparse; do
-  if [ -n "$ONLY" ] && [[ ",$ONLY," != *",$name,"* ]]; then continue; fi
+  for (const k of s.skills) console.log([k.name, k.repo, k.commit, (k.sparse || []).join(" "), (k.provides || []).map((p) => p.name || p).join(" ")].join("\t"));
+' "$NEXUS_HOME/sources.json" | while IFS=$'\t' read -r name repo commit sparse provides; do
+  if [ -n "$ONLY" ]; then
+    want=0
+    # a suite is selected by its own name or by any skill it provides
+    for n in $name $provides; do [[ ",$ONLY," == *",$n,"* ]] && want=1; done
+    [ "$want" = 1 ] || continue
+  fi
   dest="$NEXUS_HOME/vendor/$name"
+  # anchor sparse patterns at the repo root: in --no-cone mode a bare "skills" matches every
+  # folder named skills at any depth (e.g. docs/*/skills translations)
+  anchored=""
+  for p in $sparse; do anchored="$anchored /${p#/}/"; done
   if [ -d "$dest/.git" ] && [ "$(git -C "$dest" rev-parse HEAD 2>/dev/null)" = "$commit" ]; then
+    # shellcheck disable=SC2086
+    [ -n "$sparse" ] && run git -C "$dest" sparse-checkout set --no-cone $anchored
     echo "ok      $name @ ${commit:0:7} (already installed)"
     continue
   fi
@@ -47,7 +58,7 @@ node -e '
   if [ -n "$sparse" ]; then
     # only check out the listed paths (e.g. sellbird: skills/ only)
     # shellcheck disable=SC2086
-    run git -C "$dest" sparse-checkout set --no-cone $sparse
+    run git -C "$dest" sparse-checkout set --no-cone $anchored
   fi
   filter=""; [ -n "$sparse" ] && filter="--filter=blob:none"  # download only checked-out files
   # shellcheck disable=SC2086
@@ -65,7 +76,11 @@ if [ "$ROUTER" = 1 ]; then
     # '|' delimiter: NEXUS_HOME is an absolute path and contains '/'
     sed "s|@NEXUS_HOME@|$NEXUS_HOME|g" "$NEXUS_HOME/skill/SKILL.md" > "$target/SKILL.md"
   fi
-  for n in teardown anatomy factory anima tinycharts seecode sellbird; do
+  direct=$(node -e '
+    const s = require(process.argv[1]);
+    console.log(s.skills.flatMap((k) => (k.provides || [k.name]).map((p) => p.name || p)).concat("sellbird", "everything-claude-code", "taste-skill").join(" "));
+  ' "$NEXUS_HOME/sources.json")
+  for n in $direct; do
     if [ -e "$SKILLS_DIR/$n/SKILL.md" ]; then
       echo "warn    $SKILLS_DIR/$n is also installed directly; its description costs tokens every turn. Remove it to get the saving." >&2
     fi

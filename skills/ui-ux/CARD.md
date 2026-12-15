@@ -1,6 +1,6 @@
 # ui-ux (built in)
 
-No upstream. If a fuller UI skill is installed (for example `ui-ux-pro-max`), prefer it and stop reading here.
+No upstream. Fallback only: the router sends UI work to `ui-ux-pro-max` when `vendor/uipro` is installed. If it is, use that and stop reading here.
 
 **Before designing:** know the platform, the user's goal on this screen, and the existing design system. Reuse its tokens and components; never invent a second style.
 

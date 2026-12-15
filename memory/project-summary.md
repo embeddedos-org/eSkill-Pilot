@@ -2,6 +2,26 @@
 
 Running log of decisions. Newest first. Keep each entry to a few lines.
 
+## 2026-12-14: v0.4 skill library + two-level router
+- Adopted 13 more sources (impeccable, taste-skill, awesome-design-md, anthropics/skills, vercel-labs/agent-skills, superpowers, mattpocock/skills, openai/skills, ECC, shadcn, magicui, heroui, daisyui): 117 routed skills, ~480 searchable. Evaluation of every listed repo: `integrations/skill-library.md`.
+- **Decision: two-level router.** Flat table would grow with every skill and be paid on every routed task. Router (~1.3k tok) → one domain index (0.3-1.1k) → one skill; `scripts/find-skill.mjs` (BM25) for the long tail.
+- **Decision: adopt only user-facing Agent Skills.** Library repos without one (GSAP, Tailwind, three.js, axe, Lighthouse...) are covered by adopted skills or built-ins `web-qa`, `system-architect`; repo-maintenance skills (Playwright, Storybook, Mermaid) are skipped.
+- **Decision: company platform is a separate service.** Router-side pieces done (departments, approval rules); identities, permissions, audit, connectors need a server. Roadmap: `CORE/PLATFORM.md`.
+- `vercel-labs/agent-skills` has no license: fetched locally, never redistributed.
+
+## 2026-12-14: v0.3 token-saving built-ins
+- Adopted the owner's EmbeddedOS token plan (~75 items) as 6 built-in skills: log-trim, repo-map, local-files, code-first, context-handoff, token-stats. Mapping of every item: `integrations/embeddedos-token-plan.md`.
+- **Decision: merge, don't multiply.** Each router row is paid on every routed task, so overlapping items share one skill.
+- **Decision: runtime features stay in product repos.** Semantic/exact/inference caches, model routing, build and simulation caches need product code (eAI/eLLM, ebuild, EoSim, EoStudio, eOffice, eDB, eIPC). The shared engine is recommended there, not built here.
+- `token-stats` reads real API usage from Claude Code transcripts. The before/after benchmark itself has not been run yet.
+- `scripts/test.mjs` covers the built-in scripts on fixtures.
+
+## 2026-12-14: v0.2 design suite
+- Added 7 skills from nextlevelbuilder/ui-ux-pro-max-skill @ `8b1c526` (MIT), matching the owner's local `~/.claude/skills`: ui-ux-pro-max, ui-styling, design-system, brand, design, banner-design, slides. Pinned at upstream HEAD; the owner's local copies are older (Jul 18).
+- **Decision: one checkout, `mode: suite`.** Their SKILL.md/references call siblings via `../<skill>/scripts`, so separate per-skill checkouts would break paths. `vendor/uipro` sparse-checks `.claude/skills` (~10 MB).
+- `ui-ux` (built in) is now a fallback for when `uipro` is not installed.
+- Not added: local `fw-task` (owner's employer-internal firmware workflow, not a public skill).
+
 ## 2026-12-14: v0.1
 - Created `srpatcha/skillpilot-nexus` (private). Name chosen by owner: **skillpilot-nexus**.
 - Adopted 7 upstream skills, pinned by commit in `sources.json`: teardown, anatomy, factory, anima, tinycharts, seecode, sales (sellbird playbooks). `ui-ux` is built in.
@@ -9,4 +29,4 @@ Running log of decisions. Newest first. Keep each entry to a few lines.
 - **Decision: sellbird = knowledge only.** Only `skills/*.md` is checked out (sparse). The router never sends email or posts; the platform is a separate install.
 - Measured (chars/4 estimate): the 6 SKILL.md upstream descriptions cost ~1.1k tok/turn if installed directly; the router description costs ~110 tok/turn.
 - Correction to the original brief: `anima` is biology figures, not general animation.
-- Not done yet: real-session token benchmark; Codex/Cursor install targets; integrations from `integrations/token-tools.md`.
+- Not done yet: Codex/Cursor install targets; integrations from `integrations/token-tools.md`.

@@ -1,0 +1,5 @@
+{"type":"assistant","message":{"id":"msg_1","model":"m-test","content":[{"type":"text","text":"hi"}],"usage":{"input_tokens":10,"cache_creation_input_tokens":100,"cache_read_input_tokens":1000,"output_tokens":50,"output_tokens_details":{"thinking_tokens":20}}}}
+{"type":"assistant","message":{"id":"msg_1","model":"m-test","content":[{"type":"tool_use","id":"tu_1","name":"Bash","input":{}}],"usage":{"input_tokens":10,"cache_creation_input_tokens":100,"cache_read_input_tokens":1000,"output_tokens":50,"output_tokens_details":{"thinking_tokens":20}}}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"tu_1","content":"0123456789012345678901234567890123456789"}]}}
+{"type":"assistant","message":{"id":"msg_2","model":"m-test","content":[{"type":"text","text":"done"}],"usage":{"input_tokens":5,"cache_creation_input_tokens":0,"cache_read_input_tokens":1200,"output_tokens":7}}}
+not json, must be skipped

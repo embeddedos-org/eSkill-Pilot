@@ -1,6 +1,8 @@
 # CONTEXT
 
-**SkillPilot Nexus** is a local-first router for Agent Skills. It installs one skill (`skillpilot-nexus`) into the agent's skills directory and keeps the real skills in `vendor/`, fetched at pinned commits. The agent pays for one short description per turn and loads one skill body only when a task needs it.
+**SkillPilot Nexus** is a local-first router for Agent Skills. It installs one skill (`skillpilot-nexus`) into the agent's skills directory and keeps the real skills in `vendor/`, fetched at pinned commits. The agent pays for one short description per turn; on a matching task it reads the router, one domain index, and one skill body.
+
+Routing is two-level: `skill/SKILL.md` picks one of 11 domains, `router/domains/<domain>.md` lists curated skills with folder and cost, and `scripts/find-skill.mjs` searches every installed skill for the long tail. The full list of sources and licenses is in `sources.json` and [../THIRD_PARTY.md](../THIRD_PARTY.md); the table below lists the first sources only.
 
 ## Skills
 
@@ -13,7 +15,15 @@
 | tinycharts | playable statechart sheets | tunglt1810/tinycharts | PolyForm Noncommercial |
 | seecode | diagrams from JSON spec | Aryanutkarsh/SeeCode | MIT |
 | sales | B2B outreach playbooks (Markdown only) | ethanplusai/sellbird | AGPL-3.0 |
-| ui-ux | built-in design checklist | none | this repo |
+| ui-ux-pro-max | UI/UX decisions and reviews | nextlevelbuilder/ui-ux-pro-max-skill (suite `uipro`) | MIT |
+| ui-styling | shadcn/ui + Tailwind | same suite | MIT |
+| design-system | design tokens, component specs | same suite | MIT |
+| brand | brand voice and assets | same suite | MIT |
+| design | logo, icons, CIP, social photos | same suite | MIT |
+| banner-design | banners | same suite | MIT |
+| slides | HTML decks | same suite | MIT |
+| ui-ux | built-in design checklist (fallback) | none | this repo |
+| log-trim, repo-map, local-files, code-first, context-handoff, token-stats | built-in token savers (scripts in `skills/<name>/`) | none | this repo |
 
 ## Layout
 
@@ -23,8 +33,9 @@
 
 ## Adding a skill
 
-1. Add an entry to `sources.json` (repo, full commit SHA, `skill_path`, license; `sparse` if only part of the repo is needed).
-2. Write `skills/<name>/CARD.md` (use for / not for / needs / cost).
-3. Add one row to each table in `skill/SKILL.md` and a tie-breaker if it overlaps an existing skill.
+1. Add an entry to `sources.json` (repo, full commit SHA, `skill_path`, license; `sparse` if only part of the repo is needed). If one repo ships several skills that reference each other, use `"mode": "suite"` with `provides: [names]`; each name is routed at `<skill_path>/<name>/SKILL.md`.
+2. Write `skills/<name>/CARD.md` (use for / not for / needs / cost); a suite may have one card `skills/<suite>/CARD.md`.
+3. Add one row to the right `router/domains/<domain>.md` (`| task | \`name\` | \`dir\` | cost |`; `check.mjs` verifies the dir against `sources.json`) and a tie-breaker if it overlaps a row. Large suites: route only the skills that win a real task; `find-skill` reaches the rest.
 4. Add at least one example to `router/task-routing.md`.
 5. `scripts/install.sh --only <name>`, then `node scripts/check.mjs` and `node scripts/measure.mjs`.
+6. Built-in skill with a script: add it to `builtin` in `sources.json`, keep the script in `skills/<name>/`, add a case to `scripts/test.mjs`.
