@@ -19,7 +19,7 @@ const tok = (n) => Math.round(n / 4);
 const rows = [];
 let missing = 0;
 for (const s of src.skills) {
-  const dir = join(HOME, "vendor", s.name, s.skill_path);
+  const dir = join(HOME, "vendor", s.name, s.skill_path ?? ".");
   if (!existsSync(dir)) { for (const n of routed(s)) rows.push({ name: n, installed: false }); missing++; continue; }
   if (s.mode === "suite") {
     for (const { name, dir: d } of skillDirs(s)) {

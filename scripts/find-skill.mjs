@@ -16,7 +16,7 @@ const args = process.argv.slice(2);
 let n = 5, only = null, json = false;
 const words = [];
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === "--n") n = +args[++i];
+  if (args[i] === "--n") { n = +args[++i]; if (!Number.isInteger(n) || n < 1) { console.error("find-skill: --n needs a positive integer"); process.exit(2); } }
   else if (args[i] === "--source") only = args[++i];
   else if (args[i] === "--json") json = true;
   else if (args[i] === "-h" || args[i] === "--help") { console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 7).join("\n")); process.exit(0); }
@@ -52,7 +52,7 @@ for (const f of readdirSync(domDir).filter((f) => f.endsWith(".md"))) {
     const m = l.match(/^\|\s*(.+?)\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|/);
     if (!m) continue;
     const [, task, name, dir] = m;
-    if (only && !docs.has(dir)) continue;
+    if (only && !docs.has(dir) && !(dir === `vendor/${only}` || dir.startsWith(`vendor/${only}/`))) continue; // knowledge sources have no SKILL.md docs
     if (!docs.has(dir)) {
       if (!existsSync(join(HOME, dir))) continue; // routed but not installed
       // built-in (CARD.md) or knowledge folder (sales, design-md): describe from the card

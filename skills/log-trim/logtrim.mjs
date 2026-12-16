@@ -24,7 +24,10 @@ for (let i = 0; i < args.length; i++) {
 
 const text = readFileSync(opt.file === "-" ? 0 : opt.file, "utf8");
 // strip ANSI color codes and carriage-return progress bars
-const lines = text.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").split("\n").map((l) => l.split("\r").pop());
+const lines = text.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").split("\n").map((l) => l.replace(/\r+$/, "").split("\r").pop());
+if (lines.length && lines[lines.length - 1] === "") lines.pop(); // trailing newline is not a line
+const MAX_COLS = 500;
+const clip = (l) => (l.length > MAX_COLS ? `${l.slice(0, MAX_COLS)}… [+${l.length - MAX_COLS} chars]` : l);
 
 const ERR = /\b(error|fatal|failed|failure|panic|abort(ed)?|assert(ion)?( failed)?|exception|segmentation fault|undefined reference|multiple definition|cannot find|no such file|traceback|hard ?fault|timed? ?out)\b|^E\s{2,}|^FAIL\b|\*\*\* |^\[?(E|ERR|ERROR|FATAL|CRIT)\]?[:\s]/i;
 const WARN = /\b(warning|warn|deprecated)\b|^\[?(W|WRN|WARN)\]?[:\s]/i;
@@ -49,9 +52,10 @@ for (let i = 0; i < lines.length; i++) {
     i = j;
     continue;
   }
-  if (isHit(l)) for (let k = Math.max(0, i - 1); k <= Math.min(lines.length - 1, i + opt.context); k++) keep.add(k);
+  if (isHit(l)) for (let k = Math.max(0, i - Math.min(1, opt.context)); k <= Math.min(lines.length - 1, i + opt.context); k++) keep.add(k);
 }
-for (let k = Math.max(0, lines.length - opt.tail); k < lines.length; k++) keep.add(k);
+const tailStart = Math.max(0, lines.length - opt.tail);
+for (let k = tailStart; k < lines.length; k++) keep.add(k);
 
 // collapse repeats: same line after normalizing numbers, hex and addresses
 const norm = (l) => l.replace(/0x[0-9a-f]+/gi, "#").replace(/\d+(\.\d+)?/g, "#").trim();
@@ -62,7 +66,8 @@ for (const i of [...keep].sort((a, b) => a - b)) {
   const l = lines[i];
   if (l.trim() === "") continue;
   const n = norm(l);
-  if (seen.has(n)) { seen.get(n).count++; last = i; continue; }
+  // tail lines always show their own text (the run's final state), never folded into an earlier repeat
+  if (seen.has(n) && i < tailStart) { seen.get(n).count++; last = i; continue; }
   if (i > last + 1 && out.length) out.push({ text: `… (${i - last - 1} lines skipped)` });
   const row = { text: l, count: 1 };
   seen.set(n, row);
@@ -70,14 +75,15 @@ for (const i of [...keep].sort((a, b) => a - b)) {
   last = i;
 }
 
-let rows = out.map((r) => (r.count > 1 ? `${r.text}  [×${r.count}]` : r.text));
+let rows = out.map((r) => clip(r.count > 1 ? `${r.text}  [×${r.count}]` : r.text));
 let cut = 0;
 if (rows.length > opt.maxLines) {
   // keep the first errors (root cause) and the tail (summary)
   const tail = Math.min(opt.tail, Math.floor(opt.maxLines / 2));
-  const head = rows.slice(0, Math.max(1, opt.maxLines - tail - 1));
+  const marker = opt.maxLines > 1 ? 1 : 0;
+  const head = rows.slice(0, Math.max(1, opt.maxLines - tail - marker));
   cut = rows.length - head.length - tail;
-  rows = [...head, `… (${cut} more kept lines cut by --max-lines)`, ...(tail ? rows.slice(-tail) : [])];
+  rows = [...head, ...(marker ? [`… (${cut} more kept lines cut by --max-lines)`] : []), ...(tail ? rows.slice(-tail) : [])];
 }
 
 const nonEmpty = lines.filter((l) => l.trim()).length;

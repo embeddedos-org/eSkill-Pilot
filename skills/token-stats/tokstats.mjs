@@ -9,7 +9,7 @@
 // Subagent transcripts (<session>/subagents/*.jsonl) are counted with their session.
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
-import { join, basename } from "node:path";
+import { join, basename, resolve } from "node:path";
 import { homedir } from "node:os";
 
 const args = process.argv.slice(2);
@@ -26,7 +26,8 @@ for (let i = 0; i < args.length; i++) {
 const ROOT = join(homedir(), ".claude", "projects");
 if (!files.length) {
   // Claude Code names a project folder after its path with every non-alphanumeric char -> "-"
-  const dir = project.startsWith(ROOT) ? project : join(ROOT, project.replace(/[^A-Za-z0-9]/g, "-"));
+  const abs = resolve(project); // "." or a relative path must become the absolute path Claude Code used
+  const dir = abs.startsWith(ROOT) ? abs : join(ROOT, abs.replace(/[^A-Za-z0-9]/g, "-"));
   if (!existsSync(dir)) { console.error(`no transcripts at ${dir}`); process.exit(1); }
   files.push(...readdirSync(dir).filter((f) => f.endsWith(".jsonl")).map((f) => join(dir, f))
     .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs).slice(0, last));

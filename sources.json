@@ -297,6 +297,10 @@
         {
           "name": "implement-spec",
           "dir": "engineering/implement-spec"
+        },
+        {
+          "name": "setup-matt-pocock-skills",
+          "dir": "engineering/setup-matt-pocock-skills"
         }
       ],
       "license": "MIT",
@@ -417,7 +421,30 @@
         "context-budget",
         "token-budget-advisor",
         "cost-aware-llm-pipeline",
-        "regex-vs-llm-structured-text"
+        "regex-vs-llm-structured-text",
+        "fastapi-patterns",
+        "python-testing",
+        "golang-patterns",
+        "mcp-server-patterns",
+        "react-testing",
+        "python-patterns",
+        "typescript-patterns",
+        "rust-patterns",
+        "django-patterns",
+        "nestjs-patterns",
+        "kotlin-patterns",
+        "swiftui-patterns",
+        "dart-flutter-patterns",
+        "git-workflow",
+        "conventional-commit-review",
+        "cpp-testing",
+        "contract-first",
+        "terraform-patterns",
+        "mcp-dependency-review",
+        "i18n-sync",
+        "article-writing",
+        "agent-harness-construction",
+        "prompt-caching-strategy"
       ],
       "license": "MIT",
       "needs": [
@@ -482,6 +509,145 @@
       ],
       "license": "MIT",
       "needs": []
+    },
+    {
+      "name": "lowlevel",
+      "repo": "https://github.com/mohitmishra786/low-level-dev-skills",
+      "commit": "92ded2dd7e5bd291ad798571dfca5b226b229a2c",
+      "skill_path": "skills",
+      "sparse": [
+        "skills"
+      ],
+      "mode": "suite",
+      "provides": [
+        {
+          "name": "cmake",
+          "dir": "build-systems/cmake"
+        },
+        {
+          "name": "cross-gcc",
+          "dir": "compilers/cross-gcc"
+        },
+        {
+          "name": "static-analysis",
+          "dir": "build-systems/static-analysis"
+        },
+        {
+          "name": "sanitizers",
+          "dir": "runtimes/sanitizers"
+        },
+        {
+          "name": "memory-safe-c-cpp",
+          "dir": "security/memory-safe-c-cpp"
+        },
+        {
+          "name": "fuzzing",
+          "dir": "runtimes/fuzzing"
+        },
+        {
+          "name": "zephyr",
+          "dir": "embedded/zephyr"
+        },
+        {
+          "name": "freertos",
+          "dir": "embedded/freertos"
+        },
+        {
+          "name": "linker-scripts",
+          "dir": "embedded/linker-scripts"
+        },
+        {
+          "name": "interrupts-and-exceptions-baremetal",
+          "dir": "baremetal/interrupts-and-exceptions-baremetal"
+        },
+        {
+          "name": "bootloaders-embedded",
+          "dir": "baremetal/bootloaders-embedded"
+        },
+        {
+          "name": "qemu-embedded-simulation",
+          "dir": "qemu/qemu-embedded-simulation"
+        },
+        {
+          "name": "openocd-jtag",
+          "dir": "embedded/openocd-jtag"
+        },
+        {
+          "name": "gdb",
+          "dir": "debuggers/gdb"
+        },
+        {
+          "name": "linux-perf",
+          "dir": "profilers/linux-perf"
+        },
+        {
+          "name": "valgrind",
+          "dir": "profilers/valgrind"
+        },
+        {
+          "name": "baremetal-startup",
+          "dir": "baremetal/baremetal-startup"
+        },
+        {
+          "name": "low-power-embedded",
+          "dir": "baremetal/low-power-embedded"
+        }
+      ],
+      "license": "MIT",
+      "needs": [
+        "the toolchain each skill names (gcc/clang, cmake, west, qemu, openocd, gdb)"
+      ],
+      "note": "150 systems/embedded skills (C/C++, build systems, RTOS, bare metal, QEMU, debuggers, sanitizers, kernel, Rust, Zig). 14 routed; the rest via find-skill."
+    },
+    {
+      "name": "use-kicad-cli",
+      "repo": "https://github.com/FradSer/dotclaude",
+      "commit": "bd1eb896d15443036a9dfd8764a4c04f565a95d2",
+      "skill_path": "hardware/skills/use-kicad-cli",
+      "sparse": [
+        "hardware/skills/use-kicad-cli"
+      ],
+      "license": "MIT",
+      "needs": [
+        "kicad-cli 9 (KiCad installed)"
+      ]
+    },
+    {
+      "name": "cad-pcb",
+      "repo": "https://github.com/earthtojake/text-to-cad",
+      "commit": "5ee29e3b846ac38c213a012f77926c92edc8de8a",
+      "skill_path": "skills/pcb",
+      "sparse": [
+        "skills/pcb"
+      ],
+      "license": "MIT",
+      "needs": [
+        "cad CLI (uv tool install cad); fetches a nightly KiCad (~340 MB) for DRC/ERC/edits"
+      ],
+      "note": "Saving with its nightly KiCad writes a format stable KiCad cannot open: review only unless the user agrees."
+    },
+    {
+      "name": "mindrally",
+      "repo": "https://github.com/Mindrally/skills",
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "skill_path": ".",
+      "sparse": [
+        "bash-scripting",
+        "systemverilog",
+        "fpga",
+        "observability-guidelines",
+        "data-analysis-jupyter"
+      ],
+      "mode": "suite",
+      "provides": [
+        "bash-scripting",
+        "systemverilog",
+        "fpga",
+        "observability-guidelines",
+        "data-analysis-jupyter"
+      ],
+      "license": "Apache-2.0",
+      "note": "265+ short guideline skills; only these 5 are checked out (gap fill: shell, RTL/FPGA, observability, data analysis)."
     }
   ],
   "builtin": [
@@ -550,6 +716,58 @@
         "node",
         "gh (optional, to fetch issue bodies)"
       ]
+    },
+    {
+      "name": "embedded-c-review",
+      "path": "skills/embedded-c-review/CARD.md"
+    },
+    {
+      "name": "secure-boot-review",
+      "path": "skills/secure-boot-review/CARD.md"
+    },
+    {
+      "name": "ebuild",
+      "path": "skills/ebuild/CARD.md"
+    },
+    {
+      "name": "eosim",
+      "path": "skills/eosim/CARD.md"
+    },
+    {
+      "name": "org-ci",
+      "path": "skills/org-ci/CARD.md"
+    },
+    {
+      "name": "honest-status",
+      "path": "skills/honest-status/CARD.md"
+    },
+    {
+      "name": "load-testing",
+      "path": "skills/load-testing/CARD.md"
+    },
+    {
+      "name": "model-quantization",
+      "path": "skills/model-quantization/CARD.md"
+    },
+    {
+      "name": "misra-check",
+      "path": "skills/misra-check/CARD.md"
+    },
+    {
+      "name": "functional-safety-docs",
+      "path": "skills/functional-safety-docs/CARD.md"
+    },
+    {
+      "name": "changelog",
+      "path": "skills/changelog/CARD.md"
+    },
+    {
+      "name": "license-compliance",
+      "path": "skills/license-compliance/CARD.md"
+    },
+    {
+      "name": "llm-evals",
+      "path": "skills/llm-evals/CARD.md"
     }
   ]
 }

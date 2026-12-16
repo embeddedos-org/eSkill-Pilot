@@ -18,6 +18,11 @@
 | Kubernetes workloads, probes, RBAC, autoscaling | `kubernetes-patterns` | `vendor/ecc/skills/kubernetes-patterns` | ~4.1k |
 | CI/CD, health checks, rollback strategy | `deployment-patterns` | `vendor/ecc/skills/deployment-patterns` | ~2.8k |
 | Monitoring dashboards (Grafana etc.) that answer operator questions | `dashboard-builder` | `vendor/ecc/skills/dashboard-builder` | ~0.6k |
+| FastAPI service: routers, dependencies, auth (JWT/RBAC), async DB (eDB, eVera, eFlow) | `fastapi-patterns` | `vendor/ecc/skills/fastapi-patterns` | ~3.9k |
+| Go service or library: errors, interfaces, goroutines, concurrency (eIPC) | `golang-patterns` | `vendor/ecc/skills/golang-patterns` | ~3.6k |
+| One machine-checked API contract (OpenAPI/AsyncAPI/protobuf/JSON Schema) shared by provider and consumers | `contract-first` | `vendor/ecc/skills/contract-first` | ~2.4k |
+| Terraform/OpenTofu: modules, remote state, safe plan/apply, CI (apply: ask first) | `terraform-patterns` | `vendor/ecc/skills/terraform-patterns` | ~4.4k |
+| Observability design: OpenTelemetry traces, metrics, structured logs, correlation IDs | `observability-guidelines` | `vendor/mindrally/observability-guidelines` | ~0.9k |
 
 Tie-breakers: broad review → `system-architect` first, then one specific skill for the weakest area. Architecture diagram → `seecode` (domain `visuals`). Mapping an unfamiliar repo → `repo-map` (domain `tokens`).
 

@@ -22,32 +22,36 @@ for (let i = 0; i < args.length; i++) {
   else range.push(a);
 }
 
-const git = (...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8", maxBuffer: 256 << 20 });
-const base = ["diff", ...(staged ? ["--cached"] : []), ...range];
+const git = (...a) => execFileSync("git", ["-C", cwd, "-c", "core.quotePath=false", ...a], { encoding: "utf8", maxBuffer: 256 << 20 });
+// --no-renames: a rename shows as delete + add, so every path maps to exactly one entry
+const base = ["diff", "--no-renames", ...(staged ? ["--cached"] : []), ...range];
 let numstat, patch;
 try {
-  numstat = git(...base, "--numstat", ...sub);
+  numstat = git(...base, "--numstat", "-z", ...sub);
   patch = git(...base, "-U0", "--no-color", ...sub);
 } catch (e) { console.error("diffmap: " + e.message.split("\n")[0]); process.exit(1); }
 
 const files = new Map();
-for (const l of numstat.split("\n").filter(Boolean)) {
-  const [add, del, ...p] = l.split("\t");
+for (const rec of numstat.split("\0").filter(Boolean)) {
+  const [add, del, ...p] = rec.split("\t");
   files.set(p.join("\t"), { add, del, funcs: [], changed: [] });
 }
 
-let cur = null;
+// Parse by state: header lines (---/+++) only between "diff --git" and the first "@@".
+let cur = null, inHeader = false, minus = null;
+const path = (l) => l.slice(4).replace(/\t$/, "").replace(/^[ab]\//, "");
 for (const l of patch.split("\n")) {
-  if (l.startsWith("diff --git ")) { cur = null; continue; }
-  if (l.startsWith("+++ ")) {
-    const p = l.slice(4).replace(/^b\//, "");
-    cur = files.get(p) || [...files.entries()].find(([k]) => k.endsWith(p) || k.includes("=>"))?.[1] || null;
-    continue;
+  if (l.startsWith("diff --git ")) { cur = null; inHeader = true; minus = null; continue; }
+  if (inHeader) {
+    if (l.startsWith("--- ")) minus = l === "--- /dev/null" ? null : path(l);
+    else if (l.startsWith("+++ ")) cur = files.get(l === "+++ /dev/null" ? minus : path(l)) || null;
+    if (!l.startsWith("@@")) continue;
+    inHeader = false;
   }
   if (!cur) continue;
   const h = l.match(/^@@ [^@]+ @@ ?(.*)$/);
   if (h) { const f = h[1].trim(); if (f && !cur.funcs.includes(f)) cur.funcs.push(f); continue; }
-  if ((l.startsWith("+") || l.startsWith("-")) && !l.startsWith("---") && cur.changed.length < lines) cur.changed.push(l);
+  if ((l.startsWith("+") || l.startsWith("-")) && cur.changed.length < lines) cur.changed.push(l);
 }
 
 if (!files.size) { console.log("diffmap: no changes"); process.exit(0); }

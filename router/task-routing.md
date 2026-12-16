@@ -19,7 +19,7 @@ Expected route for sample prompts. Use as a manual eval set: give the prompt to 
 | "Bar chart of monthly signups from this CSV" | `seecode` |
 | "Review this settings page for accessibility and layout issues" | `ui-ux-pro-max` (`ui-ux` if `uipro` not installed) |
 | "Pick a color palette and font pairing for a fintech dashboard" | `ui-ux-pro-max` |
-| "Build this settings form with shadcn/ui and dark mode" | `ui-styling` |
+| "Build this settings form with shadcn/ui and dark mode" | `shadcn` (no library named: `ui-styling`) |
 | "Set up primitive, semantic and component tokens as CSS variables" | `design-system` |
 | "Write brand voice guidelines for our dev-tools startup" | `brand` |
 | "Design a logo and a matching icon set for a coffee app" | `design` |
@@ -31,7 +31,7 @@ Expected route for sample prompts. Use as a manual eval set: give the prompt to 
 | "The ebuild run failed, here's 3,000 lines of output" | `log-trim` |
 | "EoSim test log is huge, find why the UART test failed" | `log-trim` |
 | "I'm new to the eos repo, where is the scheduler and what calls it?" | `repo-map` |
-| "Review what changed since main" | `repo-map` (diffmap) |
+| "Review what changed since main" | `matt-code-review` (big diff: `diffmap` first) |
 | "What does page 40 of this datasheet PDF say about sleep current?" | `local-files` |
 | "Pull the numbers out of power-budget.xlsx" | `local-files` |
 | "Count failed jobs per board in this results.json" | `code-first` |
@@ -69,3 +69,45 @@ Expected route for sample prompts. Use as a manual eval set: give the prompt to 
 | "PR #14 has 15 review comments, work through them" | `pr-feedback-handler` |
 | "What in our PR queue needs me today?" | `pr-queue-digest` |
 | "Triage the new issues and outside PRs that came in this week" | `matt-triage` |
+| "Review this eos scheduler diff for undefined behavior and ISR safety" | `embedded-c-review` |
+| "Check eBoot's new rollback counter change before I merge it" | `secure-boot-review` |
+| "ebuild test says no tests were found in eAI, why?" | `ebuild` |
+| "Boot the eBoot stm32f4 image in simulation and confirm it prints the banner" | `eosim` |
+| "Add an SBOM and KEV scan to eDB's CI" | `org-ci` |
+| "Make the eNI README status section match what actually works" | `honest-status` |
+| "arm-none-eabi link fails: region FLASH overflowed" | `linker-scripts` |
+| "Set up a CMake toolchain file for riscv64-unknown-elf" | `cmake` |
+| "Run clang-tidy over eLLM with compile_commands.json" | `static-analysis` |
+| "Fuzz eFirmware's image header parser" | `fuzzing` |
+| "Port the eos-health band firmware to Zephyr with a devicetree overlay" | `zephyr` |
+| "Run DRC and export Gerbers for the HEALTH-BAND board" | `use-kicad-cli` |
+| "Review this KiCad board before we order it from JLCPCB" | `cad-pcb` (read-only unless the user agrees) |
+| "Review eIPC's broker goroutines for races" | `golang-patterns` |
+| "Add JWT/RBAC to eDB's FastAPI service" | `fastapi-patterns` |
+| "Write pytest fixtures for EoSim's platform registry" | `python-testing` |
+| "Add Vitest tests for eOffice's sheets toolbar" | `react-testing` |
+| "Review EoSim's MCP tool schemas" | `mcp-server-patterns` |
+| "Add type hints and clean up this Python CLI module" | `python-patterns` |
+| "Tighten our tsconfig and fix the any types in eOffice" | `typescript-patterns` |
+| "Rebase my branch onto master and squash the fixup commits" | `git-workflow` |
+| "Write a Conventional Commits message for what I staged" | `conventional-commit-review` |
+| "Profile eLLM's matmul on my Linux box" | `linux-perf` |
+| "Find the leak in this host test without rebuilding" | `valgrind` |
+| "eos-health band drains its battery in sleep" | `low-power-embedded` |
+| "Define one OpenAPI contract for eDB that clients are generated from" | `contract-first` |
+| "Check our .mcp.json for unpinned servers" | `mcp-dependency-review` |
+| "to-tickets says the issue tracker was never set up" | `setup-matt-pocock-skills` |
+| "Add German and Japanese to the portal's locale files" | `i18n-sync` |
+| "Build a SwiftUI settings screen with @Observable state" | `swiftui-patterns` |
+| "Write a SystemVerilog FIFO with a testbench for eFPGA" | `systemverilog` |
+| "Our Vivado build misses timing on the AXI clock" | `fpga` |
+| "Harden this deploy shell script: quoting and error handling" | `bash-scripting` |
+| "Add OpenTelemetry traces and structured logs to eVera" | `observability-guidelines` |
+| "Explore this CSV of sensor readings in pandas and chart the drift" | `data-analysis-jupyter` |
+| "Load test eDB's API on localhost: 50 users, p95 under 300 ms" | `load-testing` |
+| "Quantize this model to Q4_K_M GGUF for eLLM and compare perplexity" | `model-quantization` |
+| "Run a MISRA check on eBoot's core and draft deviations" | `misra-check` |
+| "Draft a hazard log and FMEA for the eos-health band" | `functional-safety-docs` |
+| "Write the changelog for eSkill-Pilot since the last tag" | `changelog` |
+| "Can we ship this with these npm and pip dependencies? Check their licenses" | `license-compliance` |
+| "Build an eval set for eVera's router agent and compare two prompts" | `llm-evals` |

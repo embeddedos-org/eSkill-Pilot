@@ -1,41 +1,30 @@
-# DELIVERY: every change starts as an issue and ends as a PR that proves it
+# DELIVERY: issues, PRs and CI follow the embeddedos-org governance
 
-Owner's plan of 2026-12-16 ("developer infrastructure"), mapped onto this repo. Principle: every skill versioned (pinned commit), every requirement traceable (IDs), every implementation tested (CI), every PR independently verifiable (review in a fresh session, maintainer merge).
+eSkill-Pilot inherits the org's governance from [embeddedos-org/.github](https://github.com/embeddedos-org/.github) instead of keeping its own copy (decision of 2026-12-16; the v0.5 local templates and `pr-requirements.yml` were removed). It adds only what the org does not have: its own repository gate (`nexus-check`) and a local pre-check of issue and PR bodies (`skills/issue-to-pr/prcheck.mjs`). How to work in any org repo: `skills/org-ci/CARD.md`.
 
 ## Status
 
 | Control | Where | Status |
 |---|---|---|
-| Issue forms with required fields | `.github/ISSUE_TEMPLATE/{feature,bug,architecture,security}.yml`, blank issues off | in repo; GitHub enforces required fields on the web form |
-| PR template | `.github/pull_request_template.md` | in repo |
-| Linked, complete issue + traceability | `pr-requirements` workflow → `skills/issue-to-pr/prcheck.mjs github` | in repo; **advisory until required by the ruleset** |
-| Repo gate: secrets, pins, router budgets, domain rows, cards, links, no `vendor/` in git, tests | `ci` workflow, job `nexus-check` → `check.mjs`, `test.mjs`, gitleaks | in repo; **advisory until required** |
-| Code owners for protected areas | `.github/CODEOWNERS` | in repo; effective only with "require code owner review" |
-| Protected default branch | GitHub ruleset (below) | **not applied**: needs the maintainer's go-ahead |
-| Independent review | `ziw-code-review` in a fresh session; human review | instructions + ruleset |
-| Merge | maintainer only | instructions; ruleset makes it enforceable |
+| Issue forms (bug, feature, documentation), blank issues off, security contact | inherited from `embeddedos-org/.github` | active (repo has no override) |
+| PR template (Closing issue, Summary, Validation, Risk and rollout) | inherited | active |
+| Linked same-repo closing issue | `.github/workflows/pr-policy.yml` → org `linked-issue-policy.yml@d676dde`, gate job **Linked Issue Gate** | in repo; first run on the next PR |
+| Allowed workflow file names | `ci.yml` job `workflow-guard` → org `reusable-workflow-guard.yml@d676dde` | in repo; verified locally with the org checker (`OK: eSkill-Pilot uses only allowed workflow files`) |
+| Repository gate: secrets, pins, budgets, domain rows, cards, links, no `vendor/` in git, tests | `ci.yml` job `nexus-check` | runs; red until the log fixtures land (issue #1, PR #2) |
+| Requirement IDs and filled sections | `prcheck.mjs` (local, author's pre-check) | in repo; not a CI gate |
+| Code owners | `.github/CODEOWNERS` | effective only with "require code owner review" |
+| Protected default branch | GitHub ruleset (below) | **not applied** |
 
-Neither workflow has run on GitHub yet: their first run is on the commit that adds them.
+## Why these choices
 
-## Issue rules (requirement engineering)
-
-- Use a form. Feature: problem, objective, functional requirements (`FR-01`…), optional non-functional (`NFR-01`…), acceptance criteria (`AC-01`…, testable list items), architecture impact, dependencies, verification plan, security, documentation. Bug, architecture and security-hardening forms have their own required sets (`FORMS` in `prcheck.mjs`; `test.mjs` keeps forms and checker in sync).
-- "None" is a valid answer where nothing applies; `TBD` and `_No response_` are not.
-- Acceptance criteria plus verification plan are the definition of done (the plan's separate "completion definition" field folded into them).
-- Architecture issues touching `skill/`, `router/`, `sources.json`, `scripts/`, `.github/` need a maintainer's approval on the issue before a PR.
-- Exploitable vulnerabilities never go in a public issue. Private vulnerability reporting is **off** for this repo today (checked 2026-12-16); enabling it is a maintainer setting.
-
-## PR rules
-
-`prcheck.mjs` fails the PR when any of these is missing: `Closes #N` to an **open** issue written with a form; the issue's required sections; a non-empty Summary, Evidence and Limitations; a traceability row for **every** `FR-`/`NFR-`/`AC-` ID in the issue; every checklist item ticked or `N/A: reason`; both Declaration boxes. Editing the PR body re-runs the check.
-
-Why `pull_request_target`: the check runs from the base branch, so a PR cannot weaken `prcheck.mjs` to pass itself. It never checks out or runs PR code, and its token is read-only.
-
-What it cannot prove: that a ticked box is true. That is what `nexus-check`, the reviewer and the evidence section are for.
+- **No local templates:** a repo file with the same name overrides the org's; keeping copies would drift from the org standard.
+- **`pull_request`, not `pull_request_target`:** GitHub blocks `pull_request_target` by default in public repos since 2026-12-02; blocked runs end in `startup_failure` (embeddedos-org/.github#29). The grader stays trustworthy because it runs from the org repo pinned by SHA.
+- **Workflow names:** only `ci.yml`, `pr-policy.yml`, `codeql.yml`, `scorecard.yml`, `scheduled.yml`, `release.yml`, `docs.yml` are allowed (`governance/workflows.json`). The org checker rejects the old `pr-requirements.yml` (checked locally).
+- **Pin:** eSkill-Pilot pins `d676dde` (org master on 2026-12-16); eos and ebuild pin `9c70a24`, which does not contain `reusable-workflow-guard.yml`.
 
 ## Branch ruleset (not applied)
 
-Proposed payload for `gh api -X POST repos/embeddedos-org/eSkill-Pilot/rulesets --input ruleset.json`. I have not applied or tested it.
+Proposed payload for `gh api -X POST repos/embeddedos-org/eSkill-Pilot/rulesets --input ruleset.json`. Not applied or tested.
 
 ```json
 {
@@ -54,47 +43,19 @@ Proposed payload for `gh api -X POST repos/embeddedos-org/eSkill-Pilot/rulesets 
         "required_review_thread_resolution": true } },
     { "type": "required_status_checks", "parameters": {
         "strict_required_status_checks_policy": true,
-        "required_status_checks": [ { "context": "nexus-check" }, { "context": "pr-requirements" } ] } }
+        "required_status_checks": [ { "context": "nexus-check" }, { "context": "Linked Issue Gate" } ] } }
   ]
 }
 ```
 
-Before applying:
-- With one maintainer, "1 approval" blocks the maintainer's own PRs (authors cannot approve themselves). Either add a second reviewer or add yourself as a bypass actor (Settings → Rules) limited to pull requests.
-- Open PRs #2 and #4 predate the templates: `pr-requirements` fails them on their next push or edit (verified against PR #2's live body: 10 missing sections, and issue #1 is not a form). Merge or update them first.
-- Run both workflows once on a PR so the check names exist before requiring them.
+Before applying: with one maintainer, one required approval blocks the maintainer's own PRs (add a second reviewer or a pull-request bypass); open PRs #2 and #4 must link a same-repo issue (they do: `Fixes #1`, `Fixes #3`); let both checks run once on a PR so the names exist.
 
-## Plan → repo mapping
+## Not done, and where it would go
 
-| Plan item | Here |
+| Item | Where |
 |---|---|
-| `.github/ISSUE_TEMPLATE`, `pull_request_template.md`, `CODEOWNERS` | added |
-| `issue-validation.yml`, `requirements-check.yml`, `pr-validation.yml` | one workflow, `pr-requirements.yml`: issues are validated when a PR links them (the enforcement point); forms validate at creation |
-| `architecture-check.yml`, lint, unit tests, security-scan | one job, `nexus-check` in `ci.yml` (`check.mjs` holds the architecture rules: router ≤1.6k tok, description ≤500 chars, domain index ≤1.2k tok, domain rows match `sources.json`, no `vendor/` in git) |
-| `integration-tests` | `test.mjs` runs the built-in scripts on fixtures and `find-skill` on the real installed vendor tree |
-| `release.yml`, changelog | not added: no releases or tags yet |
-| `independent-review` check | not automatable here without a model in CI; `ziw-code-review` (fresh session) + required human review |
-| `developer-infrastructure/{requirements-engine,...,release-manager}/` | not created as empty folders. Requirements engine = issue forms + `prcheck.mjs`; worktree manager = `using-git-worktrees`; review engine = `ziw-code-review`/`matt-code-review`/`pr-reviewer`; PR manager = `ziw-pr`, `pr-queue-digest`; developer agents = the user's agent following `router/domains/delivery.md` |
-| `skills/{requirements,coding,github,...}/` category folders | categories are `router/domains/*.md`; `skills/` keeps one folder per skill (convention since v0.1) |
-| `policies/*.md` | this file |
-| `evaluations/` | `router/task-routing.md` (eval prompts) + `test.mjs` ranking cases |
-
-## Additional areas from the plan
-
-Checked with `find-skill` on 2026-12-16 (`*` = routed).
-
-| Area | Skill | Fit |
-|---|---|---|
-| Dependency mapping | `repo-map --deps`*, `change-impact` | good |
-| DB schema/migrations | `database-migrations`* | good |
-| API contracts | `contract-first` (ECC), `api-design`* | good |
-| Accessibility testing | `accessibility`*, `web-qa`* | good |
-| IaC validation | `terraform-patterns` (ECC) | good |
-| Documentation | `docs-governance` (ECC), `doc-coauthoring`* | partial |
-| Performance/load testing | none found | gap |
-| Release/changelog | none fits (`opensource-pipeline` is for publishing private repos) | gap |
-| Observability/incident response | none found | gap |
-| License/supply-chain (SBOM) | none found; CI scans secrets only | gap |
-| Pre-commit hooks | `setup-pre-commit` was removed from mattpocock/skills; `git-guardrails`* covers agent-side git safety | gap |
-
-Repos evaluated for this plan, adopted or not: [../integrations/skill-library.md](../integrations/skill-library.md).
+| Add eSkill-Pilot to `governance/repositories.json` | PR to `embeddedos-org/.github` (owner approval) |
+| SBOM / KEV jobs | `ci.yml` calling `reusable-sbom.yml` / `reusable-kev-scan.yml` (see `org-ci`); the repo ships no dependencies today, so low value now |
+| Approval gate for PR CI | `reusable-approval-gate.yml`; holds CI until a review approves |
+| Release/changelog | no releases yet |
+| A LICENSE file | the GitHub API reports none for this repo; org default is MIT unless a repo says otherwise |

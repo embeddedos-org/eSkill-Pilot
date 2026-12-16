@@ -12,6 +12,9 @@ Step 1 of the router picks a domain; the domain file's tie-breakers pick the ski
 | engineering | plan, spec, tickets, TDD, bug, test failure, parallel agents, MCP server, skill, CLI, notebook | system design (architecture); issue/PR work (delivery) |
 | delivery | GitHub issue, triage, acceptance criteria, worktree, implement issue, PR description, open PR, code review, PR comments, failing checks, PR queue | planning before an issue exists (engineering) |
 | architecture | system design, scale, API design, database, schema, migration, cache, queue, Docker, Kubernetes, ADR | a single bug (engineering) |
+| embedded | C11/C99 firmware, RTOS, Zephyr, FreeRTOS, CMake, cross compile, linker script, bootloader, signed image, rollback, QEMU, Renode, EoSim, ebuild, JTAG, GDB | C++ app code (engineering), board marketing (business) |
+| hardware | KiCad, schematic, PCB, Gerber, BOM, DRC/ERC, SystemVerilog, Verilog, RTL, FPGA, Vivado, timing closure | firmware for the board (embedded) |
+| languages | idiomatic Python/TypeScript/Rust, Django, NestJS, Kotlin, Android, SwiftUI, iOS, Flutter, Dart, type hints, tsconfig | a framework row elsewhere (FastAPI, React, Go) |
 | quality | accessibility, WCAG, Lighthouse, E2E, Playwright, browser test, security review, threat model | writing features |
 | documents | PDF, Word, docx, Excel, xlsx, PowerPoint, pptx, extract, OCR, memo, newsletter | HTML slides (brand-graphics) |
 | business | cold email, prospect, market research, competitors, campaign, SEO, investor, pitch content | sending or posting |

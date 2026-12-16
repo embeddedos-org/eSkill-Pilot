@@ -1,54 +1,19 @@
-## Linked issue
+## Closing issue
 
-Related to 12
+Fixes embeddedos-org/eSkill-Pilot#12
 
 ## Summary
 
-Adds `--department` to find-skill; departments are read from router/departments.md.
+Adds `--department` to find-skill (FR-01).
 
-## Requirements traceability
+## Validation
 
-| Requirement | Implementation | Verification |
-|---|---|---|
-| FR-01, AC-01 | scripts/find-skill.mjs `--department` | test.mjs "find-skill department filter" |
 
-## Architecture compliance
+- [x] Relevant tests, linters, and documentation checks pass.
+- [x] No secrets, credentials, internal hostnames, or production data are included.
+- [ ] Repository-specific contribution guidance has been followed.
+- [ ] User-facing or operational documentation is updated when behavior changes. N/A: README already lists all flags via --help
 
-- [x] Follows the existing structure
-- [x] Reuses existing scripts and cards
-- [x] No new dependencies
-- [ ] No unrelated refactoring or files
-
-## Testing
-
-- [x] `node scripts/check.mjs` passes
-- [x] `node scripts/test.mjs` passes
-- [x] New or changed behavior has a test
-- [ ] Error paths are tested — N/A: covered by AC-02 test above
-
-## Security
-
-- [x] No secrets committed
-- [x] No upstream code copied
-- [x] New outward actions ask first
-
-## Documentation
-
-- [x] README updated
-- [ ] measure.mjs output — N/A: routing unchanged
-
-## Evidence
-
-```
-$ node scripts/test.mjs
-all tests passed
-```
-
-## Limitations
+## Risk and rollout
 
 None
-
-## Declaration
-
-- [x] This PR implements only the linked issue
-- [ ] Every acceptance criterion was verified

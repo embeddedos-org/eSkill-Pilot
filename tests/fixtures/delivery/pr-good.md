@@ -1,55 +1,21 @@
-## Linked issue
+## Closing issue
 
-Closes #12
+Fixes #12
 
 ## Summary
 
-Adds `--department` to find-skill; departments are read from router/departments.md.
+Adds `--department` to find-skill (FR-01) and exits 2 with the valid names for an unknown one (FR-02).
 
-## Requirements traceability
+## Validation
 
-| Requirement | Implementation | Verification |
-|---|---|---|
-| FR-01, AC-01 | scripts/find-skill.mjs `--department` | test.mjs "find-skill department filter" |
-| FR-02, AC-02 | scripts/find-skill.mjs exit 2 | test.mjs "find-skill unknown department" |
+- `node scripts/test.mjs`: new cases "find-skill department filter" (AC-01) and "unknown department" (AC-02) pass; all tests passed.
+- `node scripts/check.mjs`: check passed.
 
-## Architecture compliance
+- [x] Relevant tests, linters, and documentation checks pass.
+- [x] No secrets, credentials, internal hostnames, or production data are included.
+- [x] Repository-specific contribution guidance has been followed.
+- [ ] User-facing or operational documentation is updated when behavior changes. N/A: README already lists all flags via --help
 
-- [x] Follows the existing structure
-- [x] Reuses existing scripts and cards
-- [x] No new dependencies
-- [x] No unrelated refactoring or files
-
-## Testing
-
-- [x] `node scripts/check.mjs` passes
-- [x] `node scripts/test.mjs` passes
-- [x] New or changed behavior has a test
-- [ ] Error paths are tested — N/A: covered by AC-02 test above
-
-## Security
-
-- [x] No secrets committed
-- [x] No upstream code copied
-- [x] New outward actions ask first
-
-## Documentation
-
-- [x] README updated
-- [ ] measure.mjs output — N/A: routing unchanged
-
-## Evidence
-
-```
-$ node scripts/test.mjs
-all tests passed
-```
-
-## Limitations
+## Risk and rollout
 
 None
-
-## Declaration
-
-- [x] This PR implements only the linked issue
-- [x] Every acceptance criterion was verified

@@ -24,6 +24,10 @@ Rule used: adopt a repo only if it ships **Agent Skills for users** (a `SKILL.md
 | [saadeghi/daisyui](https://github.com/saadeghi/daisyui) (`skills/daisyui`) | MIT | 1 | frontend |
 | [zaks-io/skills](https://github.com/zaks-io/skills) (added 2026-12-16) | MIT | 5 of 10 | delivery |
 | [odykyi/gh-skills](https://github.com/odykyi/gh-skills) (added 2026-12-16) | MIT (LICENSE file; API says NOASSERTION) | 3 of 15 | delivery |
+| [mohitmishra786/low-level-dev-skills](https://github.com/mohitmishra786/low-level-dev-skills) (added 2026-12-16) | MIT | 14 of 150 | embedded |
+| [FradSer/dotclaude](https://github.com/FradSer/dotclaude) `use-kicad-cli` (added 2026-12-16) | MIT | 1 | embedded |
+| [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) `pcb` (added 2026-12-16) | MIT | 1 (review-only by default) | hardware |
+| [Mindrally/skills](https://github.com/Mindrally/skills) (added 2026-12-16) | Apache-2.0 | 5 of 265+ | hardware, languages, architecture, engineering |
 
 ## Not adopted as skills
 
@@ -60,6 +64,37 @@ Checked with the GitHub API and by reading each named SKILL.md at upstream HEAD.
 | microsoft/agent-framework | 40 SKILL.md: repo maintenance (`.github/skills`) and SDK samples | not adopted |
 | modelcontextprotocol/servers | 11 in `.claude/skills`: that repo's issue/PR/release flow | not adopted |
 | langfuse/langfuse | 33 in `.agents/skills`: Langfuse development | not adopted |
+
+## Org skill pack (2026-12-16)
+
+Plans asked for embedded, security, hardware and stack skills for embeddedos-org (31 repos: mostly C11 firmware, Python tooling, React/TS apps, KiCad hardware). Found with `gh search code "<topic> filename:SKILL.md"` (search hit its rate limit before "verilog" and "stm32" ran), then read.
+
+| Candidate | Decision |
+|---|---|
+| mohitmishra786/low-level-dev-skills (323 stars) | adopted: concise, command-first; CMake, cross-gcc, static analysis, sanitizers, fuzzing, Zephyr, FreeRTOS, linker scripts, bootloaders, QEMU, OpenOCD, GDB |
+| FradSer/dotclaude `use-kicad-cli` (600 stars) | adopted: uses the KiCad 9 the user has |
+| earthtojake/text-to-cad `pcb` (28.9k stars) | adopted for review: edits go through a nightly KiCad whose files stable KiCad cannot open |
+| Jeffallan/claude-skills `embedded-systems` | not adopted: overlaps `lowlevel` |
+| babyworm/rtl-agent-team `systemverilog` | not adopted: that project's own conventions |
+| alpha-omega-security/scrutineer `sbom` | not adopted: runs inside scrutineer's scan workspace; org already has `reusable-sbom.yml` |
+| a5c-ai/babysitter `misra-c-analysis`, wolfSSL/wolfssl-examples `cra-kit` | not read in depth (babysitter is a large orchestration library; wolfssl-examples states no license) |
+| ECC `fastapi-patterns`, `golang-patterns`, `python-testing`, `react-testing`, `mcp-server-patterns` | already installed; now routed |
+| Org-specific needs (eBoot, EoSim, ebuild, org CI, status wording, C review) | no upstream fits: written as built-in cards from the org READMEs |
+| SystemVerilog/FPGA, GGUF/ONNX quantization, functional safety (IEC 62304 / DO-178C), MISRA rules | gap: no adopted skill; MISRA rule text is licensed |
+
+## Coverage audit (2026-12-16)
+
+An inventory of every installed SKILL.md against 36 common needs found high-value skills installed but not routed; 23 were routed (language idioms, git, Conventional Commits, C++ tests, profilers, bare-metal startup, low power, API contracts, Terraform, MCP supply chain, i18n, long-form writing, agent tool design, prompt caching, and `setup-matt-pocock-skills`, which six routed mattpocock skills tell the user to run). GitHub search then filled gaps with no installed skill:
+
+| Gap | Candidate | Decision |
+|---|---|---|
+| Shell scripting, SystemVerilog, FPGA, observability, data analysis | Mindrally/skills (Apache-2.0, 335 stars) | adopted 5 folders (sparse) |
+| Changelog | JetBrains/skills `changelog` | not adopted: written for a "skillshare" project; repo states no license |
+| License compliance | anistark/feluda | not adopted: drives the feluda CLI; license NOASSERTION |
+| cocotb verification | baranidh/FpgaSkills | not adopted: 0 stars, no license |
+| k6 load testing, GGUF quantization | many copies in aggregator repos | not adopted: no original, maintained source found |
+
+Those seven gaps (load testing, model quantization, functional-safety documentation, MISRA checks, changelog generation, license compliance, LLM-app evals) are now built-in cards written from each tool's own README or source: `load-testing` (k6, Locust), `model-quantization` (llama.cpp `tools/quantize`, ONNX Runtime `quantize_dynamic`), `misra-check` (cppcheck `addons/misra.py`; rule texts are licensed and not shipped), `functional-safety-docs` (templates; never a compliance claim), `changelog` (git-cliff flags), `license-compliance` (license-checker, pip-licenses, go-licenses, `reuse lint`), `llm-evals` (promptfoo). None of those tools is installed on this Mac, so the commands are documented, not run here.
 
 ## Indexes for discovery (not installed)
 

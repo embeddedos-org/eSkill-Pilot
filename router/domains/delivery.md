@@ -24,7 +24,11 @@ Rule for every row: work starts from an issue with acceptance criteria and ends 
 | PR queue status: blocked, awaiting review, ready, no linked issue (read-only) | `pr-queue-digest` | `vendor/gh-skills/skills/pr-queue-digest` | ~0.9k |
 | Work done: hand off for merge, or clean up the branch | `finishing-a-development-branch` | `vendor/superpowers/skills/finishing-a-development-branch` | ~2.8k |
 | Block dangerous git commands with Claude Code hooks | `git-guardrails` | `vendor/mattpocock/skills/misc/git-guardrails-claude-code` | ~0.6k |
+| embeddedos-org CI: allowed workflow files, linked-issue policy, SBOM/KEV, a red org check | `org-ci` | `skills/org-ci` | ~0.7k |
+| Git itself: branching, rebase vs merge, tidy commits, resolve conflicts | `git-workflow` | `vendor/ecc/skills/git-workflow` | ~4.3k |
+| Draft or fix a Conventional Commits message from staged changes | `conventional-commit-review` | `vendor/ecc/skills/conventional-commit-review` | ~1.2k |
+| Changelog entry or release notes from Conventional Commits (git-cliff or git log) | `changelog` | `skills/changelog` | ~0.4k |
 
-Tie-breakers: review for the issue's criteria → `ziw-code-review`; general bug review → `matt-code-review`; the result posted on GitHub → `pr-reviewer`. Comments: few → `gh-address-comments`, many → `pr-feedback-handler`. PR text only → `matt-pr`; commit + push + open → `ziw-pr`, with this repo's `.github/pull_request_template.md` body when one exists. `finishing-a-development-branch` offers a local merge: in a repo with a protected default branch, choose "push and open a PR". Spec writing before an issue exists: `router/domains/engineering.md`.
+Tie-breakers: review for the issue's criteria → `ziw-code-review`; general bug review → `matt-code-review`; the result posted on GitHub → `pr-reviewer`. Comments: few → `gh-address-comments`, many → `pr-feedback-handler`. PR text only → `matt-pr`; commit + push + open → `ziw-pr`, with the org PR template body (Closing issue, Summary, Validation, Risk and rollout). `finishing-a-development-branch` offers a local merge: in a repo with a protected default branch, choose "push and open a PR". Spec writing before an issue exists: `router/domains/engineering.md`.
 
 No row fits: `node $NEXUS_HOME/scripts/find-skill.mjs "<task words>"`, load the top hit only if its description clearly fits.

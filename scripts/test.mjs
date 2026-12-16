@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const HOME = join(dirname(fileURLToPath(import.meta.url)), "..");
 const S = (p) => join(HOME, "skills", p);
-const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: "utf8", cwd: HOME, ...opts });
+const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: "utf8", cwd: HOME, stdio: "pipe", ...opts });
 const fails = [];
 const t = (name, fn) => { try { fn(); console.log("ok   " + name); } catch (e) { fails.push(name); console.log("FAIL " + name + ": " + e.message.split("\n")[0]); } };
 const has = (out, s) => { if (!out.includes(s)) throw new Error(`missing ${JSON.stringify(s)}`); };
@@ -59,38 +59,110 @@ t("officetext docx/xlsx/pptx", () => {
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
-t("prcheck issue forms and PR traceability", () => {
+t("prcheck org issue forms and PR template", () => {
   const P = S("issue-to-pr/prcheck.mjs"), F = "tests/fixtures/delivery/";
   const pc = (...a) => { try { return { code: 0, out: run("node", [P, ...a]) }; } catch (e) { return { code: e.status, out: String(e.stdout) }; } };
   let r = pc("issue", F + "issue-feature.md");
-  if (r.code !== 0) throw new Error("complete issue failed: " + r.out); has(r.out, "ids=AC-01,AC-02,FR-01,FR-02");
+  if (r.code !== 0) throw new Error("complete issue failed: " + r.out); has(r.out, "form=feature"); has(r.out, "ids=AC-01,AC-02,FR-01,FR-02");
   r = pc("issue", F + "issue-incomplete.md");
-  if (r.code !== 1) throw new Error("incomplete issue passed"); has(r.out, '"Objective" is empty'); has(r.out, '"Security considerations" is empty');
+  if (r.code !== 1) throw new Error("incomplete issue passed"); has(r.out, '"Proposed outcome" is empty');
   r = pc("pr", F + "pr-good.md", "--issue", F + "issue-feature.md");
   if (r.code !== 0) throw new Error("good PR failed: " + r.out);
   r = pc("pr", F + "pr-bad.md", "--issue", F + "issue-feature.md");
   if (r.code !== 1) throw new Error("bad PR passed");
-  has(r.out, "no linked issue"); has(r.out, "does not cover AC-02, FR-02"); has(r.out, '"Declaration" item not ticked');
-  r = pc("pr", ".github/pull_request_template.md");
-  if (r.code !== 1) throw new Error("the blank PR template passed"); has(r.out, '"Summary" is empty');
-  r = { code: 0 }; try { run("node", [P, "github", "--issue", F + "issue-feature.md"], { env: { ...process.env, GITHUB_EVENT_PATH: F + "event.json", GITHUB_STEP_SUMMARY: "" } }); } catch (e) { r = { code: e.status, out: String(e.stdout) }; }
-  if (r.code !== 0) throw new Error("github mode failed: " + r.out);
+  has(r.out, "must be in this repository"); has(r.out, "lists no commands"); has(r.out, "not ticked"); has(r.out, "does not mention AC-01, AC-02, FR-02");
+  r = pc("pr", F + "org-pr-template.md");
+  if (r.code !== 1) throw new Error("the blank org PR template passed"); has(r.out, "no closing issue"); has(r.out, '"Summary" is empty');
 });
-const { FORMS } = await import("../skills/issue-to-pr/prcheck.mjs");
-t("issue forms match the sections prcheck requires", () => {
-  const forms = { feature: "feature.yml", bug: "bug.yml", architecture: "architecture.yml", security: "security.yml" };
-  for (const [k, f] of Object.entries(forms)) {
-    const blocks = readFileSync(join(HOME, ".github/ISSUE_TEMPLATE", f), "utf8").split(/\n  - type: /).slice(1);
-    const required = blocks.filter((b) => /required: true/.test(b)).map((b) => b.match(/label: (.+)/)[1].trim());
-    if (JSON.stringify(required) !== JSON.stringify(FORMS[k])) throw new Error(`${f}: required ${JSON.stringify(required)} != prcheck ${JSON.stringify(FORMS[k])}`);
-  }
+
+t("regressions: logtrim CRLF, tail, long lines, --context 0", () => {
+  const d = mkdtempSync(join(tmpdir(), "lt-"));
+  try {
+    const f = (name, text) => { const p = join(d, name); writeFileSync(p, text); return p; };
+    let out = run("node", [S("log-trim/logtrim.mjs"), f("crlf.log", "compiling a.c\r\nmain.c:3: error: boom\r\nlinking\r\ndone\r\n")]);
+    has(out, "main.c:3: error: boom"); has(out, "error-like 1");
+    out = run("node", [S("log-trim/logtrim.mjs"), f("seq.log", Array.from({ length: 20 }, (_, i) => `step ${i + 1}`).join("\n") + "\n"), "--tail", "3"]);
+    has(out, "step 20"); if (out.includes("[×")) throw new Error("tail folded into a repeat");
+    out = run("node", [S("log-trim/logtrim.mjs"), f("long.log", "x".repeat(2000) + " error\n")]);
+    if (out.length > 800) throw new Error("long line not clipped"); has(out, "[+");
+    out = run("node", [S("log-trim/logtrim.mjs"), f("ctx.log", "before\nerror X\nafter\n"), "--context", "0", "--tail", "0"]);
+    if (out.includes("before")) throw new Error("--context 0 kept the previous line");
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+t("regressions: diffmap renames, deletes, spaces, unicode, '--' lines", () => {
+  const d = mkdtempSync(join(tmpdir(), "dm-"));
+  try {
+    const g = (...a) => run("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@t", ...a]);
+    g("init", "-q");
+    writeFileSync(join(d, "a.c"), "int a(void)\n{\n\treturn 1;\n}\n"); writeFileSync(join(d, "old.c"), "int o;\n");
+    writeFileSync(join(d, "my file.c"), "x\n"); writeFileSync(join(d, "café.c"), "y\n"); writeFileSync(join(d, "q.sql"), "-- old comment\nkeep\n");
+    g("add", "-A"); g("commit", "-qm", "i");
+    g("mv", "a.c", "a2.c"); g("rm", "-q", "old.c");
+    writeFileSync(join(d, "my file.c"), "x2\n"); writeFileSync(join(d, "café.c"), "y2\n"); writeFileSync(join(d, "q.sql"), "keep\n");
+    g("add", "-A");
+    const out = run("node", [S("repo-map/diffmap.mjs"), "-C", d, "--staged", "--lines", "3"]);
+    for (const s of ["+0 -4\ta.c", "+4 -0\ta2.c", "+0 -1\told.c", "    -int o;", "my file.c\n    -x", "café.c\n    -y", "    --- old comment"]) has(out, s);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+t("regressions: prcheck code fences, commented IDs, stdin twice", () => {
+  const d = mkdtempSync(join(tmpdir(), "pc-"));
+  const P = S("issue-to-pr/prcheck.mjs");
+  try {
+    const pr = join(d, "pr.md"), iss = join(d, "issue.md");
+    writeFileSync(pr, "## Closing issue\n\nFixes #3\n\n## Summary\n\nAC-02 done.\n\n## Validation\n\n```bash\n# run checks\nnode scripts/test.mjs\n```\n\n- [x] Relevant tests pass.\n\n## Risk and rollout\n\nNone\n");
+    writeFileSync(iss, "### Problem or use case\n\nx\n\n### Proposed outcome\n\n<!-- e.g. FR-01 -->\n- AC-02: works\n\n### Scope and compatibility\n\nNone\n");
+    has(run("node", [P, "pr", pr, "--issue", iss]), "PASS");
+    let code = 0; try { run("node", [P, "pr", "-", "--issue", "-"], { input: "" }); } catch (e) { code = e.status; }
+    if (code !== 2) throw new Error(`stdin twice exit ${code}, want 2`);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+t("regressions: officetext content controls, tabs, cells without r, slide order, bad file", () => {
+  const d = mkdtempSync(join(tmpdir(), "ot-"));
+  try {
+    run("python3", ["-I", "-c", `
+import zipfile, sys
+d = sys.argv[1]
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+with zipfile.ZipFile(d + '/s.docx', 'w') as z:
+    z.writestr('word/document.xml', f'<w:document {W}><w:body><w:sdt><w:sdtContent><w:p><w:r><w:t>Inside</w:t></w:r></w:p></w:sdtContent></w:sdt><w:p><w:r><w:t>A</w:t><w:tab/><w:t>B</w:t></w:r></w:p></w:body></w:document>')
+S = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+with zipfile.ZipFile(d + '/n.xlsx', 'w') as z:
+    z.writestr('xl/workbook.xml', f'<workbook {S}><sheets><sheet name="S1" sheetId="1" r:id="rId1"/></sheets></workbook>')
+    z.writestr('xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>')
+    z.writestr('xl/worksheets/sheet1.xml', f'<worksheet {S}><sheetData><row><c><v>1</v></c><c><v>2</v></c></row></sheetData></worksheet>')
+P = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+with zipfile.ZipFile(d + '/o.pptx', 'w') as z:
+    z.writestr('ppt/presentation.xml', f'<p:presentation {P}><p:sldIdLst><p:sldId id="256" r:id="rId2"/><p:sldId id="257" r:id="rId1"/></p:sldIdLst></p:presentation>')
+    z.writestr('ppt/_rels/presentation.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="slides/slide1.xml"/><Relationship Id="rId2" Target="slides/slide2.xml"/></Relationships>')
+    z.writestr('ppt/slides/slide1.xml', f'<p:sld {P}><a:p><a:r><a:t>Second</a:t></a:r></a:p></p:sld>')
+    z.writestr('ppt/slides/slide2.xml', f'<p:sld {P}><a:p><a:r><a:t>First</a:t></a:r></a:p></p:sld>')
+with zipfile.ZipFile(d + '/bad.docx', 'w') as z:
+    z.writestr('x.txt', 'hi')
+`, d]);
+    const o = (...a) => run("python3", ["-I", S("local-files/officetext.py"), ...a]);
+    const docx = o(join(d, "s.docx")); has(docx, "Inside"); has(docx, "A\tB");
+    has(o(join(d, "n.xlsx")), "1\t2");
+    has(o(join(d, "o.pptx")), "## slide 1\nFirst");
+    let code = 0; try { o(join(d, "bad.docx")); } catch (e) { code = e.status; }
+    if (code !== 1) throw new Error(`bad.docx exit ${code}, want 1`);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+t("regressions: install.sh rejects unknown --only names; find-skill validates --n", () => {
+  let code = 0; try { run("bash", ["scripts/install.sh", "--only", "no-such-skill", "--dry-run"]); } catch (e) { code = e.status; }
+  if (code !== 2) throw new Error(`install --only unknown exit ${code}, want 2`);
+  code = 0; try { run("node", ["scripts/find-skill.mjs", "x", "--n", "abc"]); } catch (e) { code = e.status; }
+  if (code !== 2) throw new Error(`find-skill --n abc exit ${code}, want 2`);
 });
 
 t("find-skill ranks expected skill first (needs vendor/)", () => {
   const cases = { "huge build log errors": "log-trim", "write cold email to VP engineering": "sales", "kubernetes autoscaling probes": "kubernetes-patterns",
     "polish generic landing page": "impeccable", "excel spreadsheet formulas": "xlsx", "trim simulator output": "log-trim",
     "split spec into issues dependency order": "ziw-to-issues", "review pr against acceptance criteria": "ziw-code-review",
-    "pr queue status what needs review": "pr-queue-digest", "check pr body traceability linked issue": "issue-to-pr" };
+    "pr queue status what needs review": "pr-queue-digest",
+    "bootloader signed image rollback review": "secure-boot-review", "eosim simulation firmware qemu renode": "eosim",
+    "linker script region overflowed": "linker-scripts", "kicad drc gerber export": "use-kicad-cli", "org workflow allowlist linked issue sbom": "org-ci",
+    "k6 load test api latency": "load-testing", "gguf quantize llama.cpp perplexity": "model-quantization", "misra cppcheck deviation": "misra-check",
+    "hazard log fmea traceability": "functional-safety-docs", "dependency license copyleft": "license-compliance", "llm eval set regression rag": "llm-evals" };
   for (const [q, want] of Object.entries(cases)) {
     const [top] = JSON.parse(run("node", ["scripts/find-skill.mjs", q, "--json", "--n", "1"]));
     if (!top) throw new Error(`no hit for "${q}"`);

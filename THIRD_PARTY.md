@@ -26,6 +26,10 @@ SkillPilot Nexus does **not** include upstream code. `scripts/install.sh` fetche
 | mattpocock (suite) | https://github.com/mattpocock/skills | MIT |
 | zaks (suite) | https://github.com/zaks-io/skills | MIT |
 | gh-skills (suite) | https://github.com/odykyi/gh-skills | MIT (LICENSE file; GitHub's API reports NOASSERTION) |
+| lowlevel (suite) | https://github.com/mohitmishra786/low-level-dev-skills | MIT |
+| use-kicad-cli | https://github.com/FradSer/dotclaude (`hardware/skills/use-kicad-cli`) | MIT |
+| cad-pcb | https://github.com/earthtojake/text-to-cad (`skills/pcb`) | MIT |
+| mindrally (suite) | https://github.com/Mindrally/skills (5 folders) | Apache-2.0 |
 | openai (suite) | https://github.com/openai/skills | Apache-2.0 per skill folder; figma-* under Figma's terms; notion-* © Notion (not routed) |
 | ecc (suite) | https://github.com/affaan-m/ECC | MIT |
 | shadcn | https://github.com/shadcn-ui/ui (`skills/shadcn`) | MIT |

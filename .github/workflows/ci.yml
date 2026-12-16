@@ -1,5 +1,6 @@
 # Repository gate: secret scan, upstream pins fetchable, router/domain/card checks, tests.
-# Required status check name: nexus-check (see CORE/DELIVERY.md).
+# Required status check name: nexus-check (see CORE/DELIVERY.md). The workflow-guard job
+# enforces the org's allowed workflow file names (embeddedos-org/.github governance/workflows.json).
 name: ci
 on:
   push:
@@ -32,4 +33,10 @@ jobs:
       - name: Tests (built-in scripts, prcheck, find-skill ranking)
         run: node scripts/test.mjs
       - name: Token estimate
+        shell: bash  # bash -o pipefail: a measure.mjs failure is not hidden by tail
         run: node scripts/measure.mjs | tail -6
+
+  workflow-guard:
+    uses: embeddedos-org/.github/.github/workflows/reusable-workflow-guard.yml@d676ddede88f34bbf861e553207a7963471d5363
+    with:
+      policy_ref: d676ddede88f34bbf861e553207a7963471d5363

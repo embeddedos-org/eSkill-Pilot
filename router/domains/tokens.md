@@ -11,6 +11,7 @@
 | Check how much context is left using the native meter | `context-budget` | `vendor/ecc/skills/context-budget` | ~1.6k |
 | Offer the user a choice of answer depth with token estimates | `token-budget-advisor` | `vendor/ecc/skills/token-budget-advisor` | ~1.4k |
 | Design an LLM pipeline for cost: model routing, caching, budgets | `cost-aware-llm-pipeline` | `vendor/ecc/skills/cost-aware-llm-pipeline` | ~1.5k |
+| Restructure an LLM app's prompts for cache hits and measure the cost | `prompt-caching-strategy` | `vendor/ecc/skills/prompt-caching-strategy` | ~2.5k |
 
 Tie-breakers: built-ins first (cheapest, scripts tested). `cost-aware-llm-pipeline` is for designing a product's LLM usage (e.g. eAI), not for the current session.
 

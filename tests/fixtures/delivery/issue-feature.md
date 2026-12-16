@@ -1,41 +1,23 @@
-### Problem statement
+### Problem or use case
 
 `find-skill` cannot filter by department, so a Finance user gets engineering skills.
 
-### Objective
-
-`find-skill --department finance` returns only skills mapped to Finance domains.
-
-### Functional requirements
+### Proposed outcome
 
 - FR-01: add `--department NAME` to scripts/find-skill.mjs
-- FR-02: unknown department exits 2 with the list of valid names
+- FR-02: an unknown department exits 2 and lists the valid names
+- AC-01: `--department finance "invoice"` returns only documents or tokens skills
+- AC-02: `--department nope` exits 2
 
-### Non-functional requirements
+### Alternatives considered
 
 _No response_
 
-### Acceptance criteria
+### Scope and compatibility
 
-- AC-01: Given `--department finance`, when searching "invoice", then every hit is in documents or tokens
-- AC-02: Given `--department nope`, then exit code 2
+scripts/find-skill.mjs only; existing flags unchanged.
 
-### Architecture impact
+### Submission checks
 
-scripts/find-skill.mjs reads router/departments.md.
-
-### Dependencies
-
-None
-
-### Verification plan
-
-New cases in scripts/test.mjs for AC-01 and AC-02.
-
-### Security considerations
-
-None: read-only local search.
-
-### Documentation impact
-
-README long-tail section.
+- [X] I searched existing issues and Discussions for this request.
+- [X] This request does not disclose a security vulnerability.

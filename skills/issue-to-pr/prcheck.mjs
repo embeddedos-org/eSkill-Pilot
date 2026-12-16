@@ -1,44 +1,39 @@
 #!/usr/bin/env node
-// prcheck: is this issue an implementation-ready requirement, and does this PR link one
-// and prove it (traceability table, checklists, evidence)? Rules: CORE/DELIVERY.md.
+// prcheck: local pre-check against the embeddedos-org issue forms and PR template
+// (embeddedos-org/.github @ d676dde, inherited by every org repo without its own).
+// CI enforcement is the org's linked-issue policy (pr-policy.yml); this catches the
+// rest before review: empty sections, unticked checks, and requirement IDs
+// (FR-01, NFR-01, AC-01) from the issue that the PR never mentions.
 //
-// Usage: node prcheck.mjs issue <file|->                 issue body as rendered by .github/ISSUE_TEMPLATE forms
-//        node prcheck.mjs pr <file|-> [--issue <file>]   PR body per .github/pull_request_template.md
-//        node prcheck.mjs github [--issue <file>]        CI: PR from $GITHUB_EVENT_PATH, linked issue via the API
+// Usage: node prcheck.mjs issue <file|->                 issue body as rendered by an org issue form
+//        node prcheck.mjs pr <file|-> [--issue <file>]   PR body per the org PULL_REQUEST_TEMPLATE.md
 //        --json for machine output. Exit 0 pass, 1 fail, 2 usage or I/O error.
 
-import { readFileSync, appendFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-// Required sections per issue form (labels in .github/ISSUE_TEMPLATE/*.yml).
+// Required text fields of embeddedos-org/.github/.github/ISSUE_TEMPLATE/*.yml (checkboxes excluded).
 export const FORMS = {
-  feature: ["Problem statement", "Objective", "Functional requirements", "Acceptance criteria", "Architecture impact",
-    "Dependencies", "Verification plan", "Security considerations", "Documentation impact"],
-  bug: ["Observed behavior", "Expected behavior", "Steps to reproduce", "Affected components", "Acceptance criteria",
-    "Verification plan", "Security considerations"],
-  architecture: ["Context", "Decision", "Alternatives considered", "Consequences", "Affected components",
-    "Acceptance criteria", "Verification plan", "Security considerations", "Documentation impact"],
-  security: ["Weakness", "Impact", "Proposed control", "Acceptance criteria", "Verification plan", "Documentation impact"],
+  bug: ["What happened?", "Expected behavior", "Reproduction steps", "Version or commit", "Environment"],
+  feature: ["Problem or use case", "Proposed outcome", "Scope and compatibility"],
+  documentation: ["Documentation location", "What is wrong or missing?"],
 };
-// Sections where "None" / "N/A" is a valid answer (it must still be written).
-const NONE_OK = new Set(["dependencies", "documentation impact", "security considerations", "architecture impact",
-  "limitations", "consequences", "alternatives considered"]);
-const PR_SECTIONS = ["Linked issue", "Summary", "Requirements traceability", "Architecture compliance", "Testing",
-  "Security", "Documentation", "Evidence", "Limitations", "Declaration"];
-const CHECKLISTS = ["Architecture compliance", "Testing", "Security", "Documentation", "Declaration"];
+export const PR_SECTIONS = ["Closing issue", "Summary", "Validation", "Risk and rollout"];
+const NONE_OK = new Set(["risk and rollout", "scope and compatibility", "environment"]);
 
 const norm = (h) => h.toLowerCase().replace(/^\d+\.\s*/, "").replace(/[*_`:]/g, "").trim();
 const strip = (s) => s.replace(/<!--[\s\S]*?-->/g, "").trim();
 const PLACEHOLDER = /^(_no response_|tbd|todo|\.\.\.|-|\?)$/i;
 const NONE = /^(none|n\/?a|no)\.?$/i;
 
-// "## Heading" / "### Heading" -> { "heading": "content" } (content until the next heading)
 export function sections(md) {
   const out = {};
-  let cur = null;
+  let cur = null, fence = null;
   for (const line of md.replace(/\r\n/g, "\n").split("\n")) {
-    const h = line.match(/^#{1,4}\s+(.+?)\s*#*\s*$/);
-    if (h) { cur = norm(h[1]); out[cur] = ""; continue; }
+    const f = line.match(/^\s*(`{3,}|~{3,})/);
+    if (f) fence = fence === null ? f[1][0] : (f[1][0] === fence ? null : fence);
+    const h = fence === null && !f && line.match(/^#{1,4}\s+(.+?)\s*#*\s*$/);
+    if (h) { cur = norm(h[1]); out[cur] ??= ""; continue; } // a repeated heading adds to the first
     if (cur !== null) out[cur] += line + "\n";
   }
   for (const k of Object.keys(out)) out[k] = strip(out[k]);
@@ -59,71 +54,57 @@ export function checkIssue(body) {
   const [form, score] = Object.entries(FORMS)
     .map(([k, req]) => [k, req.filter((r) => have.has(norm(r))).length])
     .sort((a, b) => b[1] - a[1])[0];
-  if (score < 3) return { form: null, errors: [`issue: not written with an issue form (.github/ISSUE_TEMPLATE); headings found: ${[...have].join(", ") || "none"}`], ids: [] };
+  if (score < 2) return { form: null, errors: [`issue: not written with an org issue form (bug, feature, documentation); headings found: ${[...have].join(", ") || "none"}`], ids: [] };
   const errors = [];
   for (const r of FORMS[form]) {
     if (!have.has(norm(r))) { errors.push(`issue: missing section "${r}"`); continue; }
     const e = emptyMsg(r, s[norm(r)]); if (e) errors.push("issue: " + e);
   }
-  const ac = s["acceptance criteria"] || "";
-  if (ac && !/^\s*([-*]|\d+[.)]|AC-\d+|given\b)/im.test(ac)) errors.push('issue: "Acceptance criteria" needs at least one list item (testable condition)');
-  return { form, errors, ids: requirementIds(body || "") };
+  return { form, errors, ids: requirementIds(strip(body || "")) };
 }
 
+// The org policy accepts only a closing keyword + an issue in the SAME repository.
 export function linkedIssue(body) {
-  const m = (body || "").match(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?:([\w.-]+\/[\w.-]+)#|https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/|#)(\d+)\b/i);
-  return m ? { repo: m[1] || m[2] || null, number: +m[3] } : null;
-}
-
-function tableRows(text) {
-  return text.split("\n").filter((l) => l.trim().startsWith("|"))
-    .map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()))
-    .filter((cells) => !cells.every((c) => /^:?-{2,}:?$/.test(c)));
+  const text = strip(body || "");
+  const same = text.match(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)\b/i);
+  if (same) return { number: +same[1], crossRepo: false };
+  const cross = text.match(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?:[\w.-]+\/[\w.-]+#|https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/)(\d+)/i);
+  return cross ? { number: +cross[1], crossRepo: true } : null;
 }
 
 export function checkPR(body, issueIds = []) {
   const s = sections(body || "");
   const errors = [];
   const link = linkedIssue(body);
-  if (!link) errors.push('pr: no linked issue; write "Closes #<number>" under "Linked issue"');
+  if (!link) errors.push('pr: no closing issue; write "Fixes #<number>" (an issue in this repository) under "Closing issue"');
+  else if (link.crossRepo) errors.push("pr: the closing issue must be in this repository and written as #<number>; cross-repository links do not satisfy the org policy");
   for (const name of PR_SECTIONS) {
     const k = norm(name);
-    if (!(k in s)) { errors.push(`pr: missing section "${name}" (use .github/pull_request_template.md)`); continue; }
-    if (CHECKLISTS.includes(name) || name === "Linked issue" || name === "Requirements traceability") continue;
+    if (!(k in s)) { errors.push(`pr: missing section "${name}" (org PULL_REQUEST_TEMPLATE.md)`); continue; }
+    if (name === "Closing issue" || name === "Validation") continue;
     const e = emptyMsg(name, s[k]); if (e) errors.push("pr: " + e);
   }
-  // traceability: header row, then rows with requirement | implementation | verification all filled
-  if ("requirements traceability" in s) {
-    const [, ...rows] = tableRows(s["requirements traceability"]);
-    const good = rows.filter((c) => c.length >= 3 && c.slice(0, 3).every((x) => x && !PLACEHOLDER.test(x)));
-    if (!good.length) errors.push("pr: traceability table has no complete row (requirement | implementation | verification)");
-    const covered = good.map((c) => c.join(" ")).join(" ");
-    const missing = issueIds.filter((id) => !new RegExp(`\\b${id}\\b`).test(covered));
-    if (missing.length) errors.push(`pr: traceability table does not cover ${missing.join(", ")} from the issue`);
-  }
-  // checklists: every box ticked, or "N/A: reason" (Declaration: ticked only)
-  for (const name of CHECKLISTS) {
-    const text = s[norm(name)];
-    if (text === undefined) continue;
-    const boxes = text.split("\n").filter((l) => /^\s*[-*]\s*\[[ xX]\]/.test(l));
-    if (!boxes.length) { errors.push(`pr: "${name}" checklist was removed`); continue; }
+  if ("validation" in s) {
+    const lines = s.validation.split("\n").map((l) => l.trim()).filter(Boolean);
+    const isBox = (l) => /^[-*]\s*\[[ xX]\]/.test(l);
+    if (!lines.some((l) => !isBox(l))) errors.push('pr: "Validation" lists no commands or checks that were run (only the checklist)');
+    const boxes = lines.filter(isBox);
+    if (!boxes.length) errors.push('pr: "Validation" checklist was removed');
     for (const b of boxes) {
-      if (/\[[xX]\]/.test(b)) continue;
-      const item = b.replace(/^\s*[-*]\s*\[ \]\s*/, "").trim();
-      if (name !== "Declaration" && /\bN\/A\b\s*[:—–-]\s*\S/.test(b)) continue;
-      errors.push(`pr: "${name}" item not ticked${name === "Declaration" ? "" : " (or N/A: reason)"}: ${item.slice(0, 80)}`);
+      if (/\[[xX]\]/.test(b) || /\bN\/A\b\s*[:—–-]\s*\S/.test(b)) continue;
+      errors.push(`pr: "Validation" item not ticked (or N/A: reason): ${b.replace(/^[-*]\s*\[ \]\s*/, "").slice(0, 80)}`);
     }
   }
+  const missing = issueIds.filter((id) => !new RegExp(`\\b${id}\\b`).test(strip(body || "")));
+  if (missing.length) errors.push(`pr: does not mention ${missing.join(", ")} from the issue (say where each is implemented and verified)`);
   return { link, errors };
 }
 
-// ---------- CLI ----------
 async function main() {
   const args = process.argv.slice(2);
   const json = args.includes("--json");
   const opt = (f) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : null; };
-  const pos = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--issue");
-  const [mode, file] = pos;
+  const [mode, file] = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--issue");
   const readIn = (f) => readFileSync(f === "-" ? 0 : f, "utf8");
   const report = (r) => {
     const ok = r.errors.length === 0;
@@ -134,49 +115,14 @@ async function main() {
     }
     process.exit(ok ? 0 : 1);
   };
-
   if (mode === "issue" && file) return report(checkIssue(readIn(file)));
+  if (mode === "pr" && file === "-" && opt("--issue") === "-") { console.error("prcheck: only one of the PR body and --issue can be read from stdin"); process.exit(2); }
   if (mode === "pr" && file) {
     const iss = opt("--issue") ? checkIssue(readIn(opt("--issue"))) : null;
     const p = checkPR(readIn(file), iss ? iss.ids : []);
     return report({ link: p.link, form: iss?.form, ids: iss?.ids, errors: [...p.errors, ...(iss ? iss.errors : [])] });
   }
-  if (mode === "github") {
-    const ev = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH || "", "utf8"));
-    const pr = ev.pull_request;
-    if (!pr) { console.error("prcheck github: event has no pull_request"); process.exit(2); }
-    const p = checkPR(pr.body || "");
-    const errors = [...p.errors];
-    let iss = null;
-    if (p.link) {
-      let body = null;
-      if (opt("--issue")) body = readIn(opt("--issue"));
-      else {
-        const repo = p.link.repo || process.env.GITHUB_REPOSITORY;
-        const res = await fetch(`https://api.github.com/repos/${repo}/issues/${p.link.number}`, {
-          headers: { Accept: "application/vnd.github+json", "User-Agent": "prcheck", ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) },
-        });
-        if (!res.ok) errors.push(`linked issue ${repo}#${p.link.number}: HTTP ${res.status}`);
-        else {
-          const i = await res.json();
-          if (i.pull_request) errors.push(`#${p.link.number} is a pull request; link the issue it implements`);
-          else if (i.state !== "open") errors.push(`linked issue #${p.link.number} is ${i.state}; link an open issue`);
-          else body = i.body || "";
-        }
-      }
-      if (body !== null) {
-        iss = checkIssue(body);
-        errors.push(...iss.errors);
-        errors.push(...checkPR(pr.body || "", iss.ids).errors.filter((e) => e.includes("does not cover")));
-      }
-    }
-    const r = { link: p.link, form: iss?.form, ids: iss?.ids, errors };
-    for (const e of errors) console.log(`::error title=pr-requirements::${e}`);
-    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-      `## pr-requirements: ${errors.length ? "FAIL" : "PASS"}\n\n${errors.map((e) => `- ${e}`).join("\n") || "Linked issue is complete and the PR traces every requirement."}\n\nRules: CORE/DELIVERY.md\n`);
-    return report(r);
-  }
-  console.error(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(4, 8).join("\n").replace(/^\/\/ ?/gm, ""));
+  console.error(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(7, 10).join("\n").replace(/^\/\/ ?/gm, ""));
   process.exit(2);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error("prcheck: " + e.message); process.exit(2); });

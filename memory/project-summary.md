@@ -2,6 +2,21 @@
 
 Running log of decisions. Newest first. Keep each entry to a few lines.
 
+## 2026-12-16: v0.8 gap cards
+- Seven built-in cards for needs with no maintained upstream skill: `load-testing`, `model-quantization`, `misra-check`, `functional-safety-docs`, `changelog`, `license-compliance`, `llm-evals`. Commands checked against each tool's README/source (k6 run examples, Locust headless flags, llama.cpp quantize README, ONNX Runtime `quantize_dynamic` signature, cppcheck misra.py usage, git-cliff args, pip-licenses/go-licenses/license-checker gates, promptfoo); tools not installed locally, so not executed. 191 routed.
+
+## 2026-12-16: v0.7 audit: bugs, routing eval, coverage
+- Independent script review reproduced 17 bugs; fixed and covered by regression tests: logtrim (CRLF logs came out empty, tail folded into repeats, unbounded lines, --context 0), diffmap (renames/deletes/spaces/unicode attributed to the wrong file, `--` lines dropped), prcheck (headings inside code fences, IDs inside comments, stdin twice), install.sh (empty sparse field shifted columns, unknown --only names exited 0, sed broke on & in paths), officetext (content controls, tabs, cells without `r`, slide order, bad files), tokstats relative --project, find-skill --source for knowledge sources and --n validation, repomap dotfiles, measure without skill_path, CI pipefail.
+- Blind routing eval: an agent given only the router answered 83 prompts: 79 matched (the 2 real misses led to a long-log rule and a fixed example); a second run on the 12 ambiguous + 12 new prompts matched 23/24 (the miss was a stale example). Router wording clarified where it disagreed with itself.
+- Committed the original log fixtures (`!tests/fixtures/*.log`), fixing the red CI (issue #1).
+- Coverage: +23 installed skills routed, new domains `languages` and `hardware`, Mindrally gap-fill (5). 184 routed in 15 domains, ~670 searchable.
+
+## 2026-12-16: v0.6 org skill pack + org governance
+- **Decision: inherit embeddedos-org/.github governance.** Removed local issue forms, PR template and `pr-requirements.yml` (pull_request_target is blocked by GitHub since 2026-12-02; the file name is not in the org workflow allowlist). Added `pr-policy.yml` (org linked-issue policy @ `d676dde` + "Linked Issue Gate") and a `workflow-guard` job in `ci.yml`. `prcheck.mjs` now pre-checks the org forms/template plus requirement IDs.
+- New domain `embedded` (20 rows) and `router/org-repos.md` (31 repos → domains → first skills). Adopted `mohitmishra786/low-level-dev-skills` @ `92ded2d` (14 of 150 routed), `use-kicad-cli` (FradSer/dotclaude @ `bd1eb89`), text-to-cad `pcb` @ `5ee29e3` (review-only by default: nightly KiCad). Routed 5 more ECC skills (FastAPI, Go, pytest, React tests, MCP servers).
+- Built-in org cards written from the org READMEs: `embedded-c-review`, `secure-boot-review`, `ebuild`, `eosim`, `org-ci`, `honest-status`. 156 routed, ~660 searchable.
+- Gaps kept honest: no adopted SystemVerilog/FPGA, quantization, functional-safety or MISRA-rule skill (MISRA text is licensed).
+
 ## 2026-12-16: v0.5 delivery (issue → PR)
 - New domain `delivery` (20 rows; 8 moved from engineering). Adopted `zaks-io/skills` @ `fc709fc` (5 ziw-* skills, MIT) and `odykyi/gh-skills` @ `82c7830` (3, MIT by LICENSE file); routed `matt-pr`, `matt-triage`, `implement-spec` from the existing mattpocock pin. 129 routed.
 - Built-in `issue-to-pr`: `prcheck.mjs` checks issue forms and PR traceability (every FR/NFR/AC ID). Added `.github/` issue forms, PR template, CODEOWNERS, workflows `ci` (`nexus-check`) and `pr-requirements` (pull_request_target, base-branch checker).

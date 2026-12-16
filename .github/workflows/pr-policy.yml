@@ -1,0 +1,41 @@
+# Org pull-request policy: every human-authored PR closes a same-repository issue.
+# Same caller shape as eos/ebuild (embeddedos-org/.github governance/workflows.json
+# allows this file name). The grader runs from embeddedos-org/.github pinned by SHA,
+# so a PR cannot change how it is graded; a PR can edit this trigger file, so
+# reviewers check changes under .github/workflows/.
+#
+# Plain `pull_request`: since 2026-12-02 GitHub blocks `pull_request_target` by
+# default in public repositories (embeddedos-org/.github#29).
+name: PR policy
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+concurrency:
+  group: linked-issue-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  policy:
+    uses: embeddedos-org/.github/.github/workflows/linked-issue-policy.yml@d676ddede88f34bbf861e553207a7963471d5363
+    with:
+      policy_ref: d676ddede88f34bbf861e553207a7963471d5363
+
+  # Stable, requirable check name (the reusable job reports as "policy / Policy / Linked Issue").
+  linked-issue-gate:
+    name: Linked Issue Gate
+    runs-on: ubuntu-latest
+    needs: [policy]
+    if: ${{ !cancelled() && github.event.pull_request.state == 'open' }}
+    steps:
+      - name: The linked-issue policy must have succeeded
+        env:
+          RESULT: ${{ needs.policy.result }}
+        run: |
+          echo "policy: $RESULT"
+          test "$RESULT" = success

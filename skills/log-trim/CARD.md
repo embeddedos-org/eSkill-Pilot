@@ -7,5 +7,5 @@ Covers: log-compressor, build-output-compressor, hardware-log-compressor, tool-r
   Keeps error/warning lines with context, whole Python tracebacks and the last 5 lines; collapses repeats (numbers normalized) to one line with `[×N]`; strips ANSI codes and progress bars.
 - **Options:** `--level error` (drop warnings) · `--context N` · `--tail N` · `--max-lines N` (default 150) · `--grep REGEX` (always keep matches, e.g. a test name or `HardFault`).
 - **Rule:** the first error is usually the cause; fix it and re-run before reading later ones. If the trim hides what you need, re-run with `--grep`, not the raw log.
-- **Measured:** fixtures in `tests/fixtures`: gcc/make log 341 → 15 lines (5% of chars); pytest log 89 → 10 lines (13%).
+- **Measured:** fixtures in `tests/fixtures`: gcc/make log 341 → 14 lines (5% of chars); pytest log 89 → 10 lines (13%).
 - **Needs:** node. If RTK is installed it trims command output too; use one or the other per command.

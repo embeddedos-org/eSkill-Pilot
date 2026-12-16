@@ -2,7 +2,7 @@
 
 | Task looks like | Skill | SKILL_DIR (under NEXUS_HOME) | Body |
 |---|---|---|---|
-| Decide how a screen/page should look: style, palette, font pairing, layout; UX/accessibility review | `ui-ux-pro-max` | `vendor/uipro/.claude/skills/ui-ux-pro-max` | ~4.7k |
+| Decide how a screen/page should look: style, palette, font pairing, layout; UX review of a design | `ui-ux-pro-max` | `vendor/uipro/.claude/skills/ui-ux-pro-max` | ~4.7k |
 | Polish, critique or audit an existing frontend; "make it look less generic"; design vocabulary | `impeccable` | `vendor/impeccable/.claude/skills/impeccable` | ~1.9k |
 | A full company/marketing website with strong art direction (anti-generic, reference-driven) | `taste` | `vendor/taste/skills/taste-skill` | ~7.7k |
 | "Make it look like <brand>": a real brand's design system as a DESIGN.md | `design-md` | `vendor/design-md/design-md` | 1 file ~2-5k |

@@ -40,8 +40,12 @@ const SYM = {
 
 let files;
 try {
-  files = execFileSync("rg", ["--files", ...(sub ? [sub] : [])], { cwd: root, encoding: "utf8", maxBuffer: 256 << 20 }).split("\n").filter(Boolean);
-} catch (e) { console.error("repomap needs ripgrep (rg) and a readable DIR: " + e.message.split("\n")[0]); process.exit(1); }
+  // --hidden: include tracked dotfiles (.github/...) but never .git itself; .gitignore still applies
+  files = execFileSync("rg", ["--files", "--hidden", "-g", "!.git", ...(sub ? [sub] : [])], { cwd: root, encoding: "utf8", maxBuffer: 256 << 20 }).split("\n").filter(Boolean);
+} catch (e) {
+  if (e.status === 1) files = []; // rg exits 1 when it finds no files
+  else { console.error("repomap needs ripgrep (rg) and a readable DIR: " + String(e.message).split("\n")[0]); process.exit(1); }
+}
 
 let out = "";
 let truncated = false;

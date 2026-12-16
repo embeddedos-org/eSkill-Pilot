@@ -2,44 +2,44 @@
 
 Folder: `skills/issue-to-pr` · script: `prcheck.mjs` (node, no dependencies)
 
-- **What:** The delivery contract: an issue is an implementation-ready requirement, and a PR links it and proves it. `prcheck.mjs` checks both, locally and in CI (`.github/workflows/pr-requirements.yml`).
-- **Use for:** Writing an issue that a developer or agent can implement without guessing; checking an issue or PR body before submitting; knowing which skill handles each stage.
-- **Not for:** Merging. A maintainer merges after the required checks and review pass.
+- **What:** The delivery path for embeddedos-org repos, on top of the org's own governance (`org-ci`): the org issue forms and PR template, enforced in CI by the org linked-issue policy. `prcheck.mjs` pre-checks an issue or PR body locally, including requirement IDs the org policy does not check.
+- **Use for:** Writing an issue a developer or agent can implement without guessing; checking a PR body before asking for review; knowing which skill handles each stage.
+- **Not for:** Merging (a maintainer merges after checks and review). Changing org templates (a PR to `embeddedos-org/.github`).
 
 ## Stages (one skill per stage; rows in `router/domains/delivery.md`)
 
 | Stage | Skill | Output |
 |---|---|---|
-| 1. Requirement | this card, `to-spec`, `grilling` | issue from a `.github/ISSUE_TEMPLATE` form, IDs `FR-01`, `NFR-01`, `AC-01` |
+| 1. Requirement | this card, `to-spec`, `grilling` | org form issue (bug, feature, documentation); number requirements `FR-01`, `NFR-01`, criteria `AC-01` in "Proposed outcome" |
 | 2. Ready | `ziw-triage` (one issue), `ziw-to-issues` (split a spec) | scoped one-PR issues with checks and likely files |
 | 3. Isolate | `using-git-worktrees` | branch + worktree per issue |
 | 4. Build | `ziw-implement` or `implement-spec`, with `test-driven-development` | change + tests; each AC matched to evidence seen this session |
-| 5. PR | `ziw-pr` (push: ask first), body from `.github/pull_request_template.md` | draft PR, `Closes #N`, traceability table |
-| 6. Review | `ziw-code-review` in a **fresh** session (criteria), `matt-code-review` (bugs) | report with criterion → evidence → PASS/FAIL |
+| 5. PR | `ziw-pr` (push: ask first), body in the org template | `Fixes #N` (same repo), Summary, Validation with commands run, Risk and rollout |
+| 6. Review | `ziw-code-review` in a **fresh** session (criteria), `matt-code-review` (bugs) | criterion → evidence → PASS/FAIL |
 | 7. Feedback | `receiving-code-review`, `gh-address-comments` / `pr-feedback-handler`, `gh-fix-ci` | fixes on the same branch |
-| 8. Merge | maintainer | protected branch, required checks green |
+| 8. Merge | maintainer | required checks green, review approved |
 
 ## Writing the issue
 
-Use the form that fits: `feature.yml`, `bug.yml`, `architecture.yml`, `security.yml` (hardening only; never post an exploitable vulnerability publicly). With `gh`, write the body as the form renders it (`### <field label>` then the answer) and run the check first:
+Use the org form that fits. With `gh`, write the body as the form renders it (`### <field label>`, then the answer) and check it first:
 
 ```bash
-node $SKILL_DIR/prcheck.mjs issue body.md           # PASS / FAIL with the missing or empty sections
-gh issue create --title "[FEATURE] ..." --label enhancement --body-file body.md   # outward: ask first
+node $SKILL_DIR/prcheck.mjs issue body.md        # PASS, or the missing/empty sections
+gh issue create --title "..." --label enhancement --body-file body.md   # outward: ask first
 ```
 
-Every acceptance criterion must be testable (a list item, ideally Given/When/Then). Write "None" where a section truly has nothing; placeholders (`TBD`, `_No response_`) fail.
+Acceptance criteria should be testable list items. "None" is fine where nothing applies (Risk and rollout, Scope and compatibility, Environment); `TBD` and `_No response_` fail. Security vulnerabilities: never an issue; `SECURITY.md`.
 
 ## Checking the PR
 
 ```bash
 gh issue view <N> --json body -q .body > issue.md
-node $SKILL_DIR/prcheck.mjs pr pr-body.md --issue issue.md   # add --json for machine output
+node $SKILL_DIR/prcheck.mjs pr pr-body.md --issue issue.md    # --json for machine output
 ```
 
-Fails when: no `Closes #N`; a template heading is missing or empty; the traceability table has no complete row or misses an issue ID; a checklist item is neither ticked nor `N/A: reason`; a Declaration box is unticked. In CI the same check also fails if the linked issue is closed, is a PR, or is incomplete.
+Fails when: no `Fixes #N`, or the issue is in another repo (the org policy rejects cross-repo links); a template section is missing or empty; "Validation" has only the checklist and no commands; a checklist item is neither ticked nor `N/A: reason`; an `FR-`/`NFR-`/`AC-` ID from the issue is not mentioned.
 
 ## Limits
 
-- It checks structure and traceability, not truth: a ticked box is a claim. Independent review (stage 6) and CI (`nexus-check`) are what verify it.
-- It enforces nothing until the branch ruleset requires `nexus-check` and `pr-requirements` (see `CORE/DELIVERY.md`).
+- Structure and coverage, not truth: a ticked box is a claim. Independent review and CI verify it.
+- `FORMS` mirrors the org templates at `embeddedos-org/.github@d676dde`; if the org changes a form, update `FORMS` and the fixtures in `tests/fixtures/delivery/`.

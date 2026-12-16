@@ -3,7 +3,7 @@
 | Task looks like | Skill | SKILL_DIR (under NEXUS_HOME) | Body |
 |---|---|---|---|
 | Machine/mechanism as interactive 3D: take apart, cutaway, exploded view, simulator, video tour | `teardown` | `vendor/teardown` | ~2.9k |
-| Isometric SVG figure of a technical object for docs, blog, landing page | `anatomy` | `vendor/anatomy` | ~8.4k |
+| Isometric SVG figure or product illustration of a technical object for docs, blog, landing page | `anatomy` | `vendor/anatomy` | ~8.4k |
 | Factory or production line with throughput, takt, buffers, bottleneck | `factory` | `vendor/factory` | ~3.5k |
 | Biology: human/animal anatomy, neurons, receptors, drugs, cells, molecules | `anima` | `vendor/anima` | ~8.0k |
 | Process or place as a clickable hand-drawn statechart sheet with events | `tinycharts` | `vendor/tinycharts/tinycharts` | ~2.4k |

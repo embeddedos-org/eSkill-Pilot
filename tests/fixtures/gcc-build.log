@@ -1,0 +1,341 @@
+  CC      src/kernel/mod_1.c
+  CC      src/kernel/mod_2.c
+  CC      src/kernel/mod_3.c
+  CC      src/kernel/mod_4.c
+  CC      src/kernel/mod_5.c
+  CC      src/kernel/mod_6.c
+  CC      src/kernel/mod_7.c
+  CC      src/kernel/mod_8.c
+  CC      src/kernel/mod_9.c
+  CC      src/kernel/mod_10.c
+  CC      src/kernel/mod_11.c
+  CC      src/kernel/mod_12.c
+  CC      src/kernel/mod_13.c
+  CC      src/kernel/mod_14.c
+  CC      src/kernel/mod_15.c
+  CC      src/kernel/mod_16.c
+  CC      src/kernel/mod_17.c
+  CC      src/kernel/mod_18.c
+  CC      src/kernel/mod_19.c
+  CC      src/kernel/mod_20.c
+  CC      src/kernel/mod_21.c
+  CC      src/kernel/mod_22.c
+  CC      src/kernel/mod_23.c
+  CC      src/kernel/mod_24.c
+  CC      src/kernel/mod_25.c
+  CC      src/kernel/mod_26.c
+  CC      src/kernel/mod_27.c
+  CC      src/kernel/mod_28.c
+  CC      src/kernel/mod_29.c
+  CC      src/kernel/mod_30.c
+  CC      src/kernel/mod_31.c
+  CC      src/kernel/mod_32.c
+  CC      src/kernel/mod_33.c
+  CC      src/kernel/mod_34.c
+  CC      src/kernel/mod_35.c
+  CC      src/kernel/mod_36.c
+  CC      src/kernel/mod_37.c
+  CC      src/kernel/mod_38.c
+  CC      src/kernel/mod_39.c
+  CC      src/kernel/mod_40.c
+  CC      src/kernel/mod_41.c
+  CC      src/kernel/mod_42.c
+  CC      src/kernel/mod_43.c
+  CC      src/kernel/mod_44.c
+  CC      src/kernel/mod_45.c
+  CC      src/kernel/mod_46.c
+  CC      src/kernel/mod_47.c
+  CC      src/kernel/mod_48.c
+  CC      src/kernel/mod_49.c
+  CC      src/kernel/mod_50.c
+  CC      src/kernel/mod_51.c
+  CC      src/kernel/mod_52.c
+  CC      src/kernel/mod_53.c
+  CC      src/kernel/mod_54.c
+  CC      src/kernel/mod_55.c
+  CC      src/kernel/mod_56.c
+  CC      src/kernel/mod_57.c
+  CC      src/kernel/mod_58.c
+  CC      src/kernel/mod_59.c
+  CC      src/kernel/mod_60.c
+  CC      src/kernel/mod_61.c
+  CC      src/kernel/mod_62.c
+  CC      src/kernel/mod_63.c
+  CC      src/kernel/mod_64.c
+  CC      src/kernel/mod_65.c
+  CC      src/kernel/mod_66.c
+  CC      src/kernel/mod_67.c
+  CC      src/kernel/mod_68.c
+  CC      src/kernel/mod_69.c
+  CC      src/kernel/mod_70.c
+  CC      src/kernel/mod_71.c
+  CC      src/kernel/mod_72.c
+  CC      src/kernel/mod_73.c
+  CC      src/kernel/mod_74.c
+  CC      src/kernel/mod_75.c
+  CC      src/kernel/mod_76.c
+  CC      src/kernel/mod_77.c
+  CC      src/kernel/mod_78.c
+  CC      src/kernel/mod_79.c
+  CC      src/kernel/mod_80.c
+  CC      src/kernel/mod_81.c
+  CC      src/kernel/mod_82.c
+  CC      src/kernel/mod_83.c
+  CC      src/kernel/mod_84.c
+  CC      src/kernel/mod_85.c
+  CC      src/kernel/mod_86.c
+  CC      src/kernel/mod_87.c
+  CC      src/kernel/mod_88.c
+  CC      src/kernel/mod_89.c
+  CC      src/kernel/mod_90.c
+  CC      src/kernel/mod_91.c
+  CC      src/kernel/mod_92.c
+  CC      src/kernel/mod_93.c
+  CC      src/kernel/mod_94.c
+  CC      src/kernel/mod_95.c
+  CC      src/kernel/mod_96.c
+  CC      src/kernel/mod_97.c
+  CC      src/kernel/mod_98.c
+  CC      src/kernel/mod_99.c
+  CC      src/kernel/mod_100.c
+  CC      src/kernel/mod_101.c
+  CC      src/kernel/mod_102.c
+  CC      src/kernel/mod_103.c
+  CC      src/kernel/mod_104.c
+  CC      src/kernel/mod_105.c
+  CC      src/kernel/mod_106.c
+  CC      src/kernel/mod_107.c
+  CC      src/kernel/mod_108.c
+  CC      src/kernel/mod_109.c
+  CC      src/kernel/mod_110.c
+  CC      src/kernel/mod_111.c
+  CC      src/kernel/mod_112.c
+  CC      src/kernel/mod_113.c
+  CC      src/kernel/mod_114.c
+  CC      src/kernel/mod_115.c
+  CC      src/kernel/mod_116.c
+  CC      src/kernel/mod_117.c
+  CC      src/kernel/mod_118.c
+  CC      src/kernel/mod_119.c
+  CC      src/kernel/mod_120.c
+  CC      src/kernel/mod_121.c
+  CC      src/kernel/mod_122.c
+  CC      src/kernel/mod_123.c
+  CC      src/kernel/mod_124.c
+  CC      src/kernel/mod_125.c
+  CC      src/kernel/mod_126.c
+  CC      src/kernel/mod_127.c
+  CC      src/kernel/mod_128.c
+  CC      src/kernel/mod_129.c
+  CC      src/kernel/mod_130.c
+  CC      src/kernel/mod_131.c
+  CC      src/kernel/mod_132.c
+  CC      src/kernel/mod_133.c
+  CC      src/kernel/mod_134.c
+  CC      src/kernel/mod_135.c
+  CC      src/kernel/mod_136.c
+  CC      src/kernel/mod_137.c
+  CC      src/kernel/mod_138.c
+  CC      src/kernel/mod_139.c
+  CC      src/kernel/mod_140.c
+  CC      src/kernel/mod_141.c
+  CC      src/kernel/mod_142.c
+  CC      src/kernel/mod_143.c
+  CC      src/kernel/mod_144.c
+  CC      src/kernel/mod_145.c
+  CC      src/kernel/mod_146.c
+  CC      src/kernel/mod_147.c
+  CC      src/kernel/mod_148.c
+  CC      src/kernel/mod_149.c
+  CC      src/kernel/mod_150.c
+  CC      src/kernel/mod_151.c
+  CC      src/kernel/mod_152.c
+  CC      src/kernel/mod_153.c
+  CC      src/kernel/mod_154.c
+  CC      src/kernel/mod_155.c
+  CC      src/kernel/mod_156.c
+  CC      src/kernel/mod_157.c
+  CC      src/kernel/mod_158.c
+  CC      src/kernel/mod_159.c
+  CC      src/kernel/mod_160.c
+  CC      src/kernel/mod_161.c
+  CC      src/kernel/mod_162.c
+  CC      src/kernel/mod_163.c
+  CC      src/kernel/mod_164.c
+  CC      src/kernel/mod_165.c
+  CC      src/kernel/mod_166.c
+  CC      src/kernel/mod_167.c
+  CC      src/kernel/mod_168.c
+  CC      src/kernel/mod_169.c
+  CC      src/kernel/mod_170.c
+  CC      src/kernel/mod_171.c
+  CC      src/kernel/mod_172.c
+  CC      src/kernel/mod_173.c
+  CC      src/kernel/mod_174.c
+  CC      src/kernel/mod_175.c
+  CC      src/kernel/mod_176.c
+  CC      src/kernel/mod_177.c
+  CC      src/kernel/mod_178.c
+  CC      src/kernel/mod_179.c
+  CC      src/kernel/mod_180.c
+  CC      src/kernel/mod_181.c
+  CC      src/kernel/mod_182.c
+  CC      src/kernel/mod_183.c
+  CC      src/kernel/mod_184.c
+  CC      src/kernel/mod_185.c
+  CC      src/kernel/mod_186.c
+  CC      src/kernel/mod_187.c
+  CC      src/kernel/mod_188.c
+  CC      src/kernel/mod_189.c
+  CC      src/kernel/mod_190.c
+  CC      src/kernel/mod_191.c
+  CC      src/kernel/mod_192.c
+  CC      src/kernel/mod_193.c
+  CC      src/kernel/mod_194.c
+  CC      src/kernel/mod_195.c
+  CC      src/kernel/mod_196.c
+  CC      src/kernel/mod_197.c
+  CC      src/kernel/mod_198.c
+  CC      src/kernel/mod_199.c
+  CC      src/kernel/mod_200.c
+src/drivers/uart.c:42:13: warning: unused variable 'tmp' [-Wunused-variable]
+   42 |     uint8_t tmp;
+      |             ^~~
+src/hal/gpio.c:101:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:102:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:103:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:104:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:105:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:106:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:107:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:108:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:109:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:110:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:111:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:112:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:113:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:114:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:115:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:116:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:117:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:118:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:119:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:120:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:121:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:122:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:123:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:124:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:125:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:126:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:127:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:128:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:129:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/hal/gpio.c:130:5: warning: implicit conversion loses integer precision [-Wshorten-64-to-32]
+src/kernel/sched.c:88:9: error: 'task_t' has no member named 'prio'
+   88 |     t->prio = 3;
+      |         ^~
+  CC      src/net/pkt_1.c
+  CC      src/net/pkt_2.c
+  CC      src/net/pkt_3.c
+  CC      src/net/pkt_4.c
+  CC      src/net/pkt_5.c
+  CC      src/net/pkt_6.c
+  CC      src/net/pkt_7.c
+  CC      src/net/pkt_8.c
+  CC      src/net/pkt_9.c
+  CC      src/net/pkt_10.c
+  CC      src/net/pkt_11.c
+  CC      src/net/pkt_12.c
+  CC      src/net/pkt_13.c
+  CC      src/net/pkt_14.c
+  CC      src/net/pkt_15.c
+  CC      src/net/pkt_16.c
+  CC      src/net/pkt_17.c
+  CC      src/net/pkt_18.c
+  CC      src/net/pkt_19.c
+  CC      src/net/pkt_20.c
+  CC      src/net/pkt_21.c
+  CC      src/net/pkt_22.c
+  CC      src/net/pkt_23.c
+  CC      src/net/pkt_24.c
+  CC      src/net/pkt_25.c
+  CC      src/net/pkt_26.c
+  CC      src/net/pkt_27.c
+  CC      src/net/pkt_28.c
+  CC      src/net/pkt_29.c
+  CC      src/net/pkt_30.c
+  CC      src/net/pkt_31.c
+  CC      src/net/pkt_32.c
+  CC      src/net/pkt_33.c
+  CC      src/net/pkt_34.c
+  CC      src/net/pkt_35.c
+  CC      src/net/pkt_36.c
+  CC      src/net/pkt_37.c
+  CC      src/net/pkt_38.c
+  CC      src/net/pkt_39.c
+  CC      src/net/pkt_40.c
+  CC      src/net/pkt_41.c
+  CC      src/net/pkt_42.c
+  CC      src/net/pkt_43.c
+  CC      src/net/pkt_44.c
+  CC      src/net/pkt_45.c
+  CC      src/net/pkt_46.c
+  CC      src/net/pkt_47.c
+  CC      src/net/pkt_48.c
+  CC      src/net/pkt_49.c
+  CC      src/net/pkt_50.c
+  CC      src/net/pkt_51.c
+  CC      src/net/pkt_52.c
+  CC      src/net/pkt_53.c
+  CC      src/net/pkt_54.c
+  CC      src/net/pkt_55.c
+  CC      src/net/pkt_56.c
+  CC      src/net/pkt_57.c
+  CC      src/net/pkt_58.c
+  CC      src/net/pkt_59.c
+  CC      src/net/pkt_60.c
+  CC      src/net/pkt_61.c
+  CC      src/net/pkt_62.c
+  CC      src/net/pkt_63.c
+  CC      src/net/pkt_64.c
+  CC      src/net/pkt_65.c
+  CC      src/net/pkt_66.c
+  CC      src/net/pkt_67.c
+  CC      src/net/pkt_68.c
+  CC      src/net/pkt_69.c
+  CC      src/net/pkt_70.c
+  CC      src/net/pkt_71.c
+  CC      src/net/pkt_72.c
+  CC      src/net/pkt_73.c
+  CC      src/net/pkt_74.c
+  CC      src/net/pkt_75.c
+  CC      src/net/pkt_76.c
+  CC      src/net/pkt_77.c
+  CC      src/net/pkt_78.c
+  CC      src/net/pkt_79.c
+  CC      src/net/pkt_80.c
+  CC      src/net/pkt_81.c
+  CC      src/net/pkt_82.c
+  CC      src/net/pkt_83.c
+  CC      src/net/pkt_84.c
+  CC      src/net/pkt_85.c
+  CC      src/net/pkt_86.c
+  CC      src/net/pkt_87.c
+  CC      src/net/pkt_88.c
+  CC      src/net/pkt_89.c
+  CC      src/net/pkt_90.c
+  CC      src/net/pkt_91.c
+  CC      src/net/pkt_92.c
+  CC      src/net/pkt_93.c
+  CC      src/net/pkt_94.c
+  CC      src/net/pkt_95.c
+  CC      src/net/pkt_96.c
+  CC      src/net/pkt_97.c
+  CC      src/net/pkt_98.c
+  CC      src/net/pkt_99.c
+  CC      src/net/pkt_100.c
+/usr/bin/ld: build/main.o: in function `main':
+main.c:(.text+0x1c): undefined reference to `eos_init'
+collect2: error: ld returned 1 exit status
+make[1]: *** [Makefile:45: build/eos.elf] Error 1
+make: *** [all] Error 2

@@ -1,6 +1,6 @@
 ---
 name: skillpilot-nexus
-description: Router to ~130 curated skills plus ~480 searchable ones. Use for UI/UX and web design, frontend (React, shadcn, Tailwind, HeroUI), animation, architecture and backend, engineering workflow (plan, TDD, debug), GitHub issue-to-PR delivery (issues, PRs, code review), testing, accessibility and security, office documents, brand and slides, visual explainers and diagrams, sales and marketing, and token saving (long logs, repo maps, handoffs, usage stats). Loads only one matching skill.
+description: Router to ~190 curated skills plus ~680 searchable ones. Use for UI/UX and web design, frontend (React, shadcn, Tailwind), animation, embedded C, PCB/FPGA, language idioms, architecture and backend, engineering workflow (plan, TDD, debug), GitHub issue-to-PR delivery, testing, accessibility and security, office documents, brand and slides, diagrams, sales and marketing, and token saving (long logs, repo maps, handoffs, usage stats). Loads only one matching skill.
 ---
 
 # SkillPilot Nexus router
@@ -20,20 +20,25 @@ Loads ONE skill on demand. Read nothing else in this repo unless a step says so.
 | Plan, spec, TDD, debugging, parallel agents, skills, MCP, CLIs | `router/domains/engineering.md` |
 | GitHub issue → PR: write/triage issues, worktrees, implement an issue, PR body, code review, PR comments, CI failures, PR queue | `router/domains/delivery.md` |
 | System design, APIs, databases, backend, Docker/K8s, deployment patterns | `router/domains/architecture.md` |
-| Testing, browser QA, accessibility, Lighthouse, security review, threat model | `router/domains/quality.md` |
+| C/C++ firmware, CMake/cross builds, RTOS, bootloader/signed images, QEMU/EoSim, JTAG/GDB, C profiling/leaks | `router/domains/embedded.md` |
+| PCB boards (KiCad, Gerber, BOM, DRC), SystemVerilog RTL, FPGA | `router/domains/hardware.md` |
+| Writing idiomatic Python, TypeScript, Rust, Django, NestJS, Kotlin, Swift, Flutter, Bash | `router/domains/languages.md` |
+| Testing, browser QA, accessibility, Lighthouse, security review, threat model, dependency/MCP supply chain | `router/domains/quality.md` |
 | PDF, Word, Excel, PowerPoint, internal comms, co-writing docs | `router/domains/documents.md` |
 | Sales outreach, market research, marketing, SEO, investor materials | `router/domains/business.md` |
 | Long logs, unfamiliar repo or diff, context limit, token usage, cheaper path | `router/domains/tokens.md` |
 
 - Not one of these: this router does not apply. Stop and work normally.
 - The user names a department or role (Finance, HR, Marketing...): read `router/departments.md` for its domains and approval rules.
+- Working in an embeddedos-org repo (eos, eBoot, ebuild, EoSim...): read `router/org-repos.md` for its domains and first skills.
 - Two domains fit: take the one that produces the deliverable. Still unclear: ask one short question.
-- Token-saving rows apply only when their condition holds (long log, unfamiliar repo...), not to every task.
+- Token-saving rows apply only when their condition holds (long log, unfamiliar repo...), not to every task. A long log or big diff is attached to another task: first cut it with `log-trim`/`diffmap` (domain tokens), then route the task itself.
+- Small edit in a file you already know: no skill needed.
 
 ## 2. Pick one skill in that index
 
 Read the domain file (~0.4-1.3k tok). Pick the single best row; follow its tie-breakers.
-No row fits: run `node $NEXUS_HOME/scripts/find-skill.mjs "<task words>"` (searches all ~480 installed skills, prints the top 5 with dir and cost). Load the top hit only if its description clearly fits; otherwise work without a skill.
+No row fits: run `node $NEXUS_HOME/scripts/find-skill.mjs "<task words>"` (searches all ~680 installed skills, prints the top 5 with dir and cost). Load the top hit only if its description clearly fits; otherwise work without a skill.
 Never load two skills for one step. A later step of the work may use a different skill.
 
 ## 3. Load it

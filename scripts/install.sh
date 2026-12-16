@@ -14,8 +14,8 @@ DRY=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --only) ONLY="$2"; shift 2 ;;
-    --skills-dir) SKILLS_DIR="$2"; shift 2 ;;
+    --only|--skills-dir) [ $# -ge 2 ] || { echo "$1 needs a value" >&2; exit 2; }
+      if [ "$1" = --only ]; then ONLY="$2"; else SKILLS_DIR="$2"; fi; shift 2 ;;
     --no-router) ROUTER=0; shift ;;
     --dry-run) DRY=1; shift ;;
     -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
@@ -28,11 +28,22 @@ command -v node >/dev/null || { echo "node is required" >&2; exit 1; }
 
 run() { if [ "$DRY" = 1 ]; then echo "+ $*"; else "$@"; fi; }
 
-# name<TAB>repo<TAB>commit<TAB>sparse-paths<TAB>provided-names (space separated, may be empty)
+# --only: every name must be a source or a skill it provides (a typo must not silently install nothing)
+if [ -n "$ONLY" ]; then
+  node -e '
+    const s = require(process.argv[1]);
+    const known = new Set(s.skills.flatMap((k) => [k.name, ...(k.provides || []).map((p) => p.name || p)]));
+    const bad = process.argv[2].split(",").filter((n) => n && !known.has(n));
+    if (bad.length) { console.error("unknown --only name(s): " + bad.join(", ") + " (see sources.json)"); process.exit(2); }
+  ' "$NEXUS_HOME/sources.json" "$ONLY" || exit 2
+fi
+
+# name, repo, commit, sparse-paths, provided-names separated by \x1f (unit separator): unlike a tab it is
+# not IFS whitespace, so an empty field (no sparse paths) does not shift the fields after it
 node -e '
   const s = require(process.argv[1]);
-  for (const k of s.skills) console.log([k.name, k.repo, k.commit, (k.sparse || []).join(" "), (k.provides || []).map((p) => p.name || p).join(" ")].join("\t"));
-' "$NEXUS_HOME/sources.json" | while IFS=$'\t' read -r name repo commit sparse provides; do
+  for (const k of s.skills) console.log([k.name, k.repo, k.commit, (k.sparse || []).join(" "), (k.provides || []).map((p) => p.name || p).join(" ")].join("\x1f"));
+' "$NEXUS_HOME/sources.json" | while IFS=$'\x1f' read -r name repo commit sparse provides; do
   if [ -n "$ONLY" ]; then
     want=0
     # a suite is selected by its own name or by any skill it provides
@@ -73,8 +84,10 @@ if [ "$ROUTER" = 1 ]; then
   if [ "$DRY" = 1 ]; then
     echo "+ render skill/SKILL.md with NEXUS_HOME=$NEXUS_HOME"
   else
-    # '|' delimiter: NEXUS_HOME is an absolute path and contains '/'
-    sed "s|@NEXUS_HOME@|$NEXUS_HOME|g" "$NEXUS_HOME/skill/SKILL.md" > "$target/SKILL.md"
+    # plain string replace (sed would treat & or | in the path as special)
+    node -e 'const fs = require("fs"); const [src, out, home] = process.argv.slice(1);
+      fs.writeFileSync(out, fs.readFileSync(src, "utf8").split("@NEXUS_HOME@").join(home));' \
+      "$NEXUS_HOME/skill/SKILL.md" "$target/SKILL.md" "$NEXUS_HOME"
   fi
   direct=$(node -e '
     const s = require(process.argv[1]);

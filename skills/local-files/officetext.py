@@ -17,6 +17,7 @@ A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 S = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 PR = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
 
 
 def ranges(spec):
@@ -27,16 +28,36 @@ def ranges(spec):
     return out
 
 
+def para_text(p):
+    parts = []
+    for el in p.iter():
+        if el.tag == W + "t":
+            parts.append(el.text or "")
+        elif el.tag == W + "tab":
+            parts.append("\t")
+        elif el.tag in (W + "br", W + "cr"):
+            parts.append("\n")
+    return "".join(parts)
+
+
 def docx(z):
     root = ET.fromstring(z.read("word/document.xml"))
-    body = root.find(W + "body")
     out = []
-    for child in body if body is not None else []:
-        if child.tag == W + "p":
-            out.append("".join(t.text or "" for t in child.iter(W + "t")))
-        elif child.tag == W + "tbl":
-            for tr in child.iter(W + "tr"):
-                out.append("\t".join("".join(t.text or "" for t in tc.iter(W + "t")) for tc in tr.iter(W + "tc")))
+
+    def walk(el):
+        # paragraphs and tables in document order, also inside content controls (w:sdt) and custom XML
+        for child in el:
+            if child.tag == W + "p":
+                out.append(para_text(child))
+            elif child.tag == W + "tbl":
+                for tr in child.iter(W + "tr"):
+                    out.append("\t".join(" ".join(para_text(p) for p in tc.iter(W + "p")) for tc in tr.iter(W + "tc")))
+            else:
+                walk(child)
+
+    body = root.find(W + "body")
+    if body is not None:
+        walk(body)
     return "\n".join(l for l in out if l.strip())
 
 
@@ -55,6 +76,9 @@ def xlsx(z, sheet=None, max_rows=200):
     wb = ET.fromstring(z.read("xl/workbook.xml"))
     rels = {r.get("Id"): r.get("Target") for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels")).iter(PR + "Relationship")}
     out = []
+    names = [sh.get("name") for sh in wb.iter(S + "sheet")]
+    if sheet and sheet not in names:
+        raise LookupError(f"no sheet named {sheet!r}; sheets: {', '.join(names)}")
     for sh in wb.iter(S + "sheet"):
         name = sh.get("name")
         if sheet and name != sheet:
@@ -68,6 +92,7 @@ def xlsx(z, sheet=None, max_rows=200):
                 out.append(f"... more rows (use --max-rows)")
                 break
             cells = {}
+            col = -1
             for c in row.iter(S + "c"):
                 v = c.find(S + "v")
                 t = c.get("t")
@@ -77,18 +102,31 @@ def xlsx(z, sheet=None, max_rows=200):
                     val = "".join(x.text or "" for x in c.iter(S + "t"))
                 else:
                     val = v.text if v is not None else ""
-                cells[col_index(c.get("r"))] = val
+                col = col_index(c.get("r")) if c.get("r") else col + 1  # "r" is optional in the spec
+                cells[col] = val
             if cells:
                 out.append("\t".join(cells.get(j, "") for j in range(max(cells) + 1)))
     return "\n".join(out)
 
 
+def slide_order(z):
+    """(number, part) in presentation order (presentation.xml sldIdLst); file-name order as fallback."""
+    try:
+        pres = ET.fromstring(z.read("ppt/presentation.xml"))
+        rels = {r.get("Id"): r.get("Target") for r in ET.fromstring(z.read("ppt/_rels/presentation.xml.rels")).iter(PR + "Relationship")}
+        parts = ["ppt/" + rels[s.get(R + "id")].lstrip("/").removeprefix("ppt/") for s in pres.iter(P + "sldId")]
+        if parts:
+            return list(enumerate(parts, 1))
+    except (KeyError, ET.ParseError):
+        pass
+    files = sorted((n for n in z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
+                   key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[1]).group(1)))
+    return [(int(re.search(r"slide(\d+)\.xml", n).group(1)), n) for n in files]
+
+
 def pptx(z, want=None):
-    slides = sorted((n for n in z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
-                    key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[1]).group(1)))
     out = []
-    for n in slides:
-        num = int(re.search(r"slide(\d+)\.xml", n).group(1))
+    for num, n in slide_order(z):
         if want and num not in want:
             continue
         root = ET.fromstring(z.read(n))
@@ -110,15 +148,22 @@ def main(argv):
         print(f"officetext: {path}: {e}", file=sys.stderr)
         return 1
     ext = path.lower().rsplit(".", 1)[-1]
-    if ext == "docx":
-        text = docx(z)
-    elif ext == "xlsx":
-        text = xlsx(z, opts.get("--sheet"), int(opts.get("--max-rows", 200)))
-    elif ext == "pptx":
-        text = pptx(z, ranges(opts["--slides"]) if "--slides" in opts else None)
-    else:
-        print(f"officetext: unsupported type .{ext} (docx, xlsx, pptx)", file=sys.stderr)
-        return 2
+    try:
+        if ext == "docx":
+            text = docx(z)
+        elif ext == "xlsx":
+            text = xlsx(z, opts.get("--sheet"), int(opts.get("--max-rows", 200)))
+        elif ext == "pptx":
+            text = pptx(z, ranges(opts["--slides"]) if "--slides" in opts else None)
+        else:
+            print(f"officetext: unsupported type .{ext} (docx, xlsx, pptx)", file=sys.stderr)
+            return 2
+    except KeyError as e:
+        print(f"officetext: {path}: not a valid .{ext} (missing part {e})", file=sys.stderr)
+        return 1
+    except (LookupError, ET.ParseError) as e:
+        print(f"officetext: {path}: {e}", file=sys.stderr)
+        return 1
     if max_chars and len(text) > max_chars:
         text = text[:max_chars] + f"\n... truncated at {max_chars} chars"
     print(text)
