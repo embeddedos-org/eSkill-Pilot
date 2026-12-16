@@ -22,6 +22,8 @@ Rule used: adopt a repo only if it ships **Agent Skills for users** (a `SKILL.md
 | [magicuidesign/magicui](https://github.com/magicuidesign/magicui) (`skills/magic-ui`) | MIT | 1 | frontend |
 | [heroui-inc/heroui](https://github.com/heroui-inc/heroui) (`skills/`) | Apache-2.0 | 4 | frontend |
 | [saadeghi/daisyui](https://github.com/saadeghi/daisyui) (`skills/daisyui`) | MIT | 1 | frontend |
+| [zaks-io/skills](https://github.com/zaks-io/skills) (added 2026-12-16) | MIT | 5 of 10 | delivery |
+| [odykyi/gh-skills](https://github.com/odykyi/gh-skills) (added 2026-12-16) | MIT (LICENSE file; API says NOASSERTION) | 3 of 15 | delivery |
 
 ## Not adopted as skills
 
@@ -41,6 +43,23 @@ Rule used: adopt a repo only if it ships **Agent Skills for users** (a `SKILL.md
 | dequelabs/axe-core, GoogleChrome/lighthouse, pa11y/pa11y | CLIs/libraries; Lighthouse's skills maintain Lighthouse | `web-qa` (built in) |
 | microsoft/playwright, storybookjs/storybook | Their skills maintain those repos | `playwright`, `webapp-testing`, `e2e-testing` |
 | aceternity/ui, chromaui/chromatic | **Not found** at those URLs (404) | n/a |
+
+## Developer-infrastructure plan (2026-12-16)
+
+Checked with the GitHub API and by reading each named SKILL.md at upstream HEAD.
+
+| Repo / skill named in the plan | Found | Decision |
+|---|---|---|
+| mattpocock/skills `pr`, `code-review`, `git-guardrails-claude-code` | yes | routed as `matt-pr`, `matt-code-review`, `git-guardrails`; also `matt-triage`, `implement-spec` |
+| mattpocock/skills `setup-pre-commit` | **no**, not in the repo at HEAD | gap (see `CORE/DELIVERY.md`) |
+| obra/superpowers `using-git-worktrees`, `receiving-code-review`, `requesting-code-review`, `finishing-a-development-branch` | yes | already routed; moved to `delivery` |
+| github/spec-kit | its 2 SKILL.md files maintain spec-kit (`add-community-extension`, `code-review`) | not routed. `specify init` generates per-project skills (`uv tool install specify-cli`); writing into a project is the user's call |
+| zaks-io/skills (3 stars) | 10 ziw-* skills, generic | 5 routed; `ziw-orchestrate` and queue triage read Linear; `ziw-grill`/`ziw-debug`/`ziw-architecture` overlap routed skills |
+| google-gemini/gemini-cli `github-issue-creator`, `pr-creator`, `code-reviewer`, `pr-address-comments`, `async-pr-review` | yes, in `.gemini/skills` | not adopted: written for that repo (`npm run preflight`, the `gemini` binary, a `🔒 maintainer only` label; `pr-address-comments` says "for … the Gemini CLI"; `github-issue-creator` suggests a `--field` flag `gh issue create` does not have). `prs` is in the repo's bot tooling |
+| odykyi/gh-skills (2 stars) | 15 skills | 3 routed (`pr-reviewer`, `pr-feedback-handler`, `pr-queue-digest`); `pr-merger` and the autonomous orchestrators not routed: merge is a maintainer decision |
+| microsoft/agent-framework | 40 SKILL.md: repo maintenance (`.github/skills`) and SDK samples | not adopted |
+| modelcontextprotocol/servers | 11 in `.claude/skills`: that repo's issue/PR/release flow | not adopted |
+| langfuse/langfuse | 33 in `.agents/skills`: Langfuse development | not adopted |
 
 ## Indexes for discovery (not installed)
 

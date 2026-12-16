@@ -24,6 +24,8 @@ SkillPilot Nexus does **not** include upstream code. `scripts/install.sh` fetche
 | vercel (suite) | https://github.com/vercel-labs/agent-skills | **no license stated** |
 | superpowers (suite) | https://github.com/obra/superpowers | MIT |
 | mattpocock (suite) | https://github.com/mattpocock/skills | MIT |
+| zaks (suite) | https://github.com/zaks-io/skills | MIT |
+| gh-skills (suite) | https://github.com/odykyi/gh-skills | MIT (LICENSE file; GitHub's API reports NOASSERTION) |
 | openai (suite) | https://github.com/openai/skills | Apache-2.0 per skill folder; figma-* under Figma's terms; notion-* © Notion (not routed) |
 | ecc (suite) | https://github.com/affaan-m/ECC | MIT |
 | shadcn | https://github.com/shadcn-ui/ui (`skills/shadcn`) | MIT |

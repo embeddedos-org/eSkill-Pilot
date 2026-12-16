@@ -1,12 +1,12 @@
 # SkillPilot Nexus
 
-**One skill installed. 117 curated skills routed by domain, ~480 searchable. About 8,600 fewer tokens on every turn.**
+**One skill installed. 129 curated skills routed by domain, ~480 searchable. About 9,100 fewer tokens on every turn.**
 
-Agent Skills cost tokens in two ways. Each installed skill's *description* goes into every turn; its *body* loads only when the skill is used. Installing the 108 routed upstream skills directly would cost about 8.7k tokens per turn before you ask for anything. SkillPilot Nexus installs one router skill (about 110 tokens per turn). The router picks a domain, then one skill, and loads only that.
+Agent Skills cost tokens in two ways. Each installed skill's *description* goes into every turn; its *body* loads only when the skill is used. Installing the 119 routed upstream skills directly would cost about 9.3k tokens per turn before you ask for anything. SkillPilot Nexus installs one router skill (about 120 tokens per turn). The router picks a domain, then one skill, and loads only that.
 
 ```
-agent turn ── 1 description (~110 tok) ── task matches ── router (~1.3k tok)
-                                                            └─ one domain index (0.3-1.1k tok)
+agent turn ── 1 description (~120 tok) ── task matches ── router (~1.3k tok)
+                                                            └─ one domain index (0.3-0.9k tok)
                                                                  └─ ONE skill's SKILL.md (or find-skill for the long tail)
 ```
 
@@ -19,7 +19,8 @@ agent turn ── 1 description (~110 tok) ── task matches ── router (~1
 | animation | `motion-foundations`, `motion-patterns`, `react-view-transitions` | ECC, vercel |
 | brand-graphics | `brand`, `design`, `banner-design`, `slides`, `theme-factory` | uipro, anthropics |
 | visuals | `teardown`, `anatomy`, `factory`, `anima`, `tinycharts`, `seecode`, `algorithmic-art` | 6 single repos, anthropics |
-| engineering | `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `to-spec`, `gh-fix-ci` | superpowers, mattpocock, openai, anthropics |
+| engineering | `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `to-spec`, `mcp-builder` | superpowers, mattpocock, openai, anthropics |
+| delivery | `issue-to-pr`, `ziw-triage`, `ziw-implement`, `ziw-pr`, `ziw-code-review`, `pr-reviewer`, `pr-queue-digest`, `using-git-worktrees` | built in, zaks, gh-skills, mattpocock, superpowers, openai |
 | architecture | `system-architect`, `api-design`, `database-migrations`, `codebase-design`, `kubernetes-patterns` | built in, ECC, mattpocock |
 | quality | `web-qa`, `webapp-testing`, `playwright`, `accessibility`, `security-threat-model` | built in, anthropics, openai, ECC |
 | documents | `local-files`, `docx`, `xlsx`, `pptx`, `pdf`, `internal-comms` | built in, anthropics |
@@ -41,6 +42,10 @@ Full rows with folders and body costs: [router/domains/](router/domains/). Depar
 | `context-handoff` | compact `handoff.md` for /compact, new sessions and subagents |
 | `token-stats` | real token usage per session from Claude Code transcripts |
 
+### Issue → PR delivery
+
+Every change starts as an issue written with a form in `.github/ISSUE_TEMPLATE/` (requirements `FR-01`, criteria `AC-01`) and ends as a PR that links it and traces every ID to an implementation and a verification. `skills/issue-to-pr/prcheck.mjs` checks both, locally and in CI (`pr-requirements`); `ci` (`nexus-check`) runs the secret scan, `check.mjs` and `test.mjs`. Rules, status and the proposed branch ruleset: [CORE/DELIVERY.md](CORE/DELIVERY.md).
+
 ## Install
 
 Needs `git` and `node`. Individual skills have their own needs (see `skills/<name>/CARD.md`).
@@ -61,10 +66,10 @@ node scripts/measure.mjs                # token estimate
 
 | | tokens |
 |---|---|
-| Descriptions of the 108 routed upstream skills, installed directly (every turn) | ~8,697 |
-| Description, Nexus router (every turn) | ~109 |
-| **Saving per turn** | **~8,588** |
-| Router body + one domain index (once per routed task) | ~1,500-2,300 |
+| Descriptions of the 119 routed upstream skills, installed directly (every turn) | ~9,256 |
+| Description, Nexus router (every turn) | ~121 |
+| **Saving per turn** | **~9,135** |
+| Router body + one domain index (once per routed task) | ~1,600-2,250 |
 | Skill body (only the chosen one) | 0.3k-8.4k |
 
 Static estimates. Billed savings depend on the agent, prompt caching and how often the router fires; measure real sessions with `token-stats`.
@@ -72,7 +77,8 @@ Static estimates. Billed savings depend on the agent, prompt caching and how oft
 ## Layout
 
 ```
-CORE/            MASTER.md (index), CONTEXT.md, TOKEN-RULES.md, PLATFORM.md (company-platform roadmap)
+.github/         issue forms, PR template, CODEOWNERS, workflows ci + pr-requirements
+CORE/            MASTER.md (index), CONTEXT.md, TOKEN-RULES.md, PLATFORM.md (company-platform roadmap), DELIVERY.md
 skill/SKILL.md   the router, the only skill that gets installed
 router/domains/  one index per domain: task → skill → folder → cost
 router/          departments.md, skill-detection.md (domain signals), task-routing.md (eval prompts)
@@ -86,8 +92,8 @@ tests/           fixtures for test.mjs
 ## Develop
 
 ```bash
-node scripts/check.mjs   # router, domain rows match sources.json dirs, cards, examples, links, pins
-node scripts/test.mjs    # built-in scripts + find-skill ranking (needs git, rg, python3, vendor/)
+node scripts/check.mjs   # router + budgets, domain rows match sources.json dirs, cards, examples, links, pins, no vendor/ in git
+node scripts/test.mjs    # built-in scripts, prcheck, find-skill ranking (needs git, rg, python3, vendor/)
 ```
 
 To add a skill, see "Adding a skill" in [CORE/CONTEXT.md](CORE/CONTEXT.md).

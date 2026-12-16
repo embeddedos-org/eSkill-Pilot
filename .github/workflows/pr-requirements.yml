@@ -1,0 +1,29 @@
+# Every PR must link an open issue written with an issue form, and trace each of its
+# requirement IDs to an implementation and a verification. Rules: CORE/DELIVERY.md.
+# Required status check name: pr-requirements.
+#
+# pull_request_target runs the checker from the BASE branch, so a PR cannot edit
+# prcheck.mjs to pass itself. It never checks out or runs PR code: it reads only the PR
+# body from the event and the linked issue from the API, with a read-only token.
+name: pr-requirements
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+    branches: [master]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  pr-requirements:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (base branch)
+        with:
+          persist-credentials: false
+          sparse-checkout: skills/issue-to-pr
+      - name: Check linked issue and traceability
+        run: node skills/issue-to-pr/prcheck.mjs github
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

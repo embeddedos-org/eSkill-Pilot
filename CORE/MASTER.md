@@ -10,6 +10,7 @@ Start here. Each line points at one file. Read only the one you need.
 | Domain indexes (task → skill → folder → cost) | [../router/domains/](../router/domains/) |
 | Departments → domains, approval rules | [../router/departments.md](../router/departments.md) |
 | Company-platform roadmap (what exists, what needs a server) | [PLATFORM.md](PLATFORM.md) |
+| Issue → PR rules, CI checks, branch ruleset | [DELIVERY.md](DELIVERY.md) |
 | Every evaluated repo and why it was or wasn't adopted | [../integrations/skill-library.md](../integrations/skill-library.md) |
 | Signals that pick a domain | [../router/skill-detection.md](../router/skill-detection.md) |
 | Example prompts and the expected skill | [../router/task-routing.md](../router/task-routing.md) |
@@ -23,8 +24,8 @@ Start here. Each line points at one file. Read only the one you need.
 
 ```
 agent turn
-  └─ sees ONE description: skillpilot-nexus  (~110 tok, instead of ~8.7k for 108 upstream skills)
-       └─ task matches → reads skill/SKILL.md (router, ~1.3k tok) → one router/domains/<d>.md (0.3-1.1k)
+  └─ sees ONE description: skillpilot-nexus  (~120 tok, instead of ~9.3k for 119 upstream skills)
+       └─ task matches → reads skill/SKILL.md (router, ~1.3k tok) → one router/domains/<d>.md (0.3-0.9k)
             └─ picks ONE skill (or find-skill for the long tail) → reads its SKILL.md  (or 1-2 sales files)
                  └─ reads only the references that skill names
 ```

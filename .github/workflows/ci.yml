@@ -1,0 +1,35 @@
+# Repository gate: secret scan, upstream pins fetchable, router/domain/card checks, tests.
+# Required status check name: nexus-check (see CORE/DELIVERY.md).
+name: ci
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  nexus-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Secret scan (gitleaks 8.30.1, full history, checksum-verified)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gl.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gl.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gl.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git . --redact
+      - name: Tools for tests
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
+      - name: Fetch pinned upstream skills into vendor/ (never committed)
+        run: scripts/install.sh --skills-dir "$RUNNER_TEMP/skills"
+      - name: Repository checks (router budget, domain rows vs sources.json, cards, links, pins, no vendor/ in git)
+        run: node scripts/check.mjs
+      - name: Tests (built-in scripts, prcheck, find-skill ranking)
+        run: node scripts/test.mjs
+      - name: Token estimate
+        run: node scripts/measure.mjs | tail -6

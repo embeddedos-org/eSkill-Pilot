@@ -11,9 +11,9 @@ Read when the user names a department or role. It narrows the domain choice and 
 | Marketing | business, brand-graphics, ui-design | marketing-campaign, seo, brand, banner-design | publishing or posting anything |
 | Sales | business, documents | sales, market-research, pptx | sending email or messages to prospects |
 | Design | ui-design, frontend, brand-graphics, animation | ui-ux-pro-max, impeccable, design | publishing assets |
-| Engineering | engineering, architecture, quality, tokens | systematic-debugging, writing-plans, repo-map | push, merge, deploy, release |
+| Engineering | engineering, delivery, architecture, quality, tokens | systematic-debugging, ziw-implement, ziw-code-review, repo-map | push, opening or commenting on PRs, merge, deploy, release |
 | Research | business, documents, visuals | deep-research, market-research, seecode | contacting people or sources |
-| Operations | engineering, documents, quality | to-tickets, internal-comms, web-qa | changing production systems or workflows |
+| Operations | engineering, delivery, documents, quality | to-tickets, pr-queue-digest, internal-comms, web-qa | changing production systems or workflows |
 | IT | architecture, quality, tokens | docker-patterns, security-threat-model, log-trim | changing infrastructure, credentials or access |
 | Legal | documents | local-files, docx, doc-coauthoring | sending or signing anything; output is a draft for a qualified reviewer, not legal advice |
 

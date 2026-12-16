@@ -2,6 +2,13 @@
 
 Running log of decisions. Newest first. Keep each entry to a few lines.
 
+## 2026-12-16: v0.5 delivery (issue → PR)
+- New domain `delivery` (20 rows; 8 moved from engineering). Adopted `zaks-io/skills` @ `fc709fc` (5 ziw-* skills, MIT) and `odykyi/gh-skills` @ `82c7830` (3, MIT by LICENSE file); routed `matt-pr`, `matt-triage`, `implement-spec` from the existing mattpocock pin. 129 routed.
+- Built-in `issue-to-pr`: `prcheck.mjs` checks issue forms and PR traceability (every FR/NFR/AC ID). Added `.github/` issue forms, PR template, CODEOWNERS, workflows `ci` (`nexus-check`) and `pr-requirements` (pull_request_target, base-branch checker).
+- **Decision: GitHub enforces, not prompts.** Branch ruleset proposed in `CORE/DELIVERY.md`, not applied (maintainer setting; one-maintainer approval caveat).
+- Not adopted: gemini-cli skills (tied to Gemini CLI), spec-kit (per-project generator), `pr-merger`/autonomous orchestrators (merging stays human), ziw-orchestrate (Linear). `check.mjs` gained budgets and a no-`vendor/`-in-git rule.
+- Found: v0.4 push omitted `tests/fixtures/*.log` (`*.log` ignored) → issue #1, fix in PR #2 by kalyank232.
+
 ## 2026-12-14: v0.4 skill library + two-level router
 - Adopted 13 more sources (impeccable, taste-skill, awesome-design-md, anthropics/skills, vercel-labs/agent-skills, superpowers, mattpocock/skills, openai/skills, ECC, shadcn, magicui, heroui, daisyui): 117 routed skills, ~480 searchable. Evaluation of every listed repo: `integrations/skill-library.md`.
 - **Decision: two-level router.** Flat table would grow with every skill and be paid on every routed task. Router (~1.3k tok) → one domain index (0.3-1.1k) → one skill; `scripts/find-skill.mjs` (BM25) for the long tail.

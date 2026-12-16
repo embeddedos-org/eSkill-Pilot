@@ -285,11 +285,67 @@
         {
           "name": "git-guardrails",
           "dir": "misc/git-guardrails-claude-code"
+        },
+        {
+          "name": "matt-pr",
+          "dir": "engineering/pr"
+        },
+        {
+          "name": "matt-triage",
+          "dir": "engineering/triage"
+        },
+        {
+          "name": "implement-spec",
+          "dir": "engineering/implement-spec"
         }
       ],
       "license": "MIT",
       "needs": [],
       "note": "Some skills expect the repo set up by setup-matt-pocock-skills (issue tracker, docs folder); they say so when they need it."
+    },
+    {
+      "name": "zaks",
+      "repo": "https://github.com/zaks-io/skills",
+      "commit": "fc709fcd11989f332d8872bd01f477ff43998b63",
+      "skill_path": "skills",
+      "sparse": [
+        "skills"
+      ],
+      "mode": "suite",
+      "provides": [
+        "ziw-triage",
+        "ziw-to-issues",
+        "ziw-implement",
+        "ziw-pr",
+        "ziw-code-review"
+      ],
+      "license": "MIT",
+      "needs": [
+        "git",
+        "gh (GitHub issues/PRs)"
+      ],
+      "note": "Issue-to-PR workflow suite. Skills share ziw-setup/references/workflow.md. ziw-orchestrate and queue triage assume Linear and are not routed. Small repo (3 stars at adoption)."
+    },
+    {
+      "name": "gh-skills",
+      "repo": "https://github.com/odykyi/gh-skills",
+      "commit": "82c783019ff529a6b376bed04b76a56bbf6ad78a",
+      "skill_path": "skills",
+      "sparse": [
+        "skills"
+      ],
+      "mode": "suite",
+      "provides": [
+        "pr-reviewer",
+        "pr-feedback-handler",
+        "pr-queue-digest"
+      ],
+      "license": "MIT (LICENSE file; GitHub API reports NOASSERTION)",
+      "needs": [
+        "git",
+        "gh"
+      ],
+      "note": "PR lifecycle skills. pr-merger and the autonomous orchestrators are not routed: merging is a maintainer decision. Small repo (2 stars at adoption)."
     },
     {
       "name": "openai",
@@ -485,6 +541,14 @@
       "needs": [
         "node + npx",
         "Chrome (run in your own terminal on macOS)"
+      ]
+    },
+    {
+      "name": "issue-to-pr",
+      "path": "skills/issue-to-pr/CARD.md",
+      "needs": [
+        "node",
+        "gh (optional, to fetch issue bodies)"
       ]
     }
   ]

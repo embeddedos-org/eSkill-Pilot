@@ -3,7 +3,7 @@
 // Usage: node scripts/test.mjs   (exit 1 on any failure; needs node, git, rg, python3)
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -59,9 +59,38 @@ t("officetext docx/xlsx/pptx", () => {
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
+t("prcheck issue forms and PR traceability", () => {
+  const P = S("issue-to-pr/prcheck.mjs"), F = "tests/fixtures/delivery/";
+  const pc = (...a) => { try { return { code: 0, out: run("node", [P, ...a]) }; } catch (e) { return { code: e.status, out: String(e.stdout) }; } };
+  let r = pc("issue", F + "issue-feature.md");
+  if (r.code !== 0) throw new Error("complete issue failed: " + r.out); has(r.out, "ids=AC-01,AC-02,FR-01,FR-02");
+  r = pc("issue", F + "issue-incomplete.md");
+  if (r.code !== 1) throw new Error("incomplete issue passed"); has(r.out, '"Objective" is empty'); has(r.out, '"Security considerations" is empty');
+  r = pc("pr", F + "pr-good.md", "--issue", F + "issue-feature.md");
+  if (r.code !== 0) throw new Error("good PR failed: " + r.out);
+  r = pc("pr", F + "pr-bad.md", "--issue", F + "issue-feature.md");
+  if (r.code !== 1) throw new Error("bad PR passed");
+  has(r.out, "no linked issue"); has(r.out, "does not cover AC-02, FR-02"); has(r.out, '"Declaration" item not ticked');
+  r = pc("pr", ".github/pull_request_template.md");
+  if (r.code !== 1) throw new Error("the blank PR template passed"); has(r.out, '"Summary" is empty');
+  r = { code: 0 }; try { run("node", [P, "github", "--issue", F + "issue-feature.md"], { env: { ...process.env, GITHUB_EVENT_PATH: F + "event.json", GITHUB_STEP_SUMMARY: "" } }); } catch (e) { r = { code: e.status, out: String(e.stdout) }; }
+  if (r.code !== 0) throw new Error("github mode failed: " + r.out);
+});
+const { FORMS } = await import("../skills/issue-to-pr/prcheck.mjs");
+t("issue forms match the sections prcheck requires", () => {
+  const forms = { feature: "feature.yml", bug: "bug.yml", architecture: "architecture.yml", security: "security.yml" };
+  for (const [k, f] of Object.entries(forms)) {
+    const blocks = readFileSync(join(HOME, ".github/ISSUE_TEMPLATE", f), "utf8").split(/\n  - type: /).slice(1);
+    const required = blocks.filter((b) => /required: true/.test(b)).map((b) => b.match(/label: (.+)/)[1].trim());
+    if (JSON.stringify(required) !== JSON.stringify(FORMS[k])) throw new Error(`${f}: required ${JSON.stringify(required)} != prcheck ${JSON.stringify(FORMS[k])}`);
+  }
+});
+
 t("find-skill ranks expected skill first (needs vendor/)", () => {
   const cases = { "huge build log errors": "log-trim", "write cold email to VP engineering": "sales", "kubernetes autoscaling probes": "kubernetes-patterns",
-    "polish generic landing page": "impeccable", "excel spreadsheet formulas": "xlsx", "trim simulator output": "log-trim" };
+    "polish generic landing page": "impeccable", "excel spreadsheet formulas": "xlsx", "trim simulator output": "log-trim",
+    "split spec into issues dependency order": "ziw-to-issues", "review pr against acceptance criteria": "ziw-code-review",
+    "pr queue status what needs review": "pr-queue-digest", "check pr body traceability linked issue": "issue-to-pr" };
   for (const [q, want] of Object.entries(cases)) {
     const [top] = JSON.parse(run("node", ["scripts/find-skill.mjs", q, "--json", "--n", "1"]));
     if (!top) throw new Error(`no hit for "${q}"`);

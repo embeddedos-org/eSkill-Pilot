@@ -57,3 +57,15 @@ Expected route for sample prompts. Use as a manual eval set: give the prompt to 
 | "Fix the null check in uart.c" (small, known file) | none, just do it |
 | "Explain how gears work" (no visual asked) | none, answer directly |
 | "Draw a factory" (no numbers, unclear) | ask one question: simulation (`factory`) or figure (`anatomy`) |
+| "Write a GitHub issue for adding Terraform support, ready for an agent to implement" | `issue-to-pr` |
+| "Does my PR description satisfy the repo's PR rules for issue #12?" | `issue-to-pr` |
+| "Issue #12 is vague; make it ready to implement" | `ziw-triage` |
+| "Split this approved spec into one-PR issues in dependency order" | `ziw-to-issues` |
+| "Implement issue #12 and open a draft PR" | `ziw-implement` |
+| "Open the PR for this branch and link issue #12" | `ziw-pr` (push: ask first) |
+| "Write the description for this PR" | `matt-pr` |
+| "Independently check PR #14 against issue #12's acceptance criteria" | `ziw-code-review` (fresh session) |
+| "Review PR #14 and post the review on GitHub" | `pr-reviewer` (posting: ask first) |
+| "PR #14 has 15 review comments, work through them" | `pr-feedback-handler` |
+| "What in our PR queue needs me today?" | `pr-queue-digest` |
+| "Triage the new issues and outside PRs that came in this week" | `matt-triage` |

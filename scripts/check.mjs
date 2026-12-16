@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Validate the repo: router frontmatter, domain indexes, cards, routing examples,
-// Markdown links, vendored commits.
+// Markdown links, vendored commits, token budgets, no vendor/ in git.
 // Usage: node scripts/check.mjs        (exit 1 on any failure)
 
 import { readFileSync, existsSync, readdirSync } from "node:fs";
@@ -75,6 +75,18 @@ for (const e of src.skills) {
     const entry = e.mode === "knowledge" ? s.dir : join(s.dir, "SKILL.md");
     ok(existsSync(join(HOME, entry)), `${entry} missing`);
   }
+}
+
+// 7. architecture budgets: what every turn / every routed task pays stays bounded
+const tok = (s) => Math.round(s.length / 4);
+ok(desc.length <= 500, `skill/SKILL.md: description is ${desc.length} chars (budget 500; paid every turn)`);
+ok(tok(router) <= 1600, `skill/SKILL.md: ~${tok(router)} tok (budget 1600; paid on every routed task)`);
+for (const f of domains) { const n = tok(read("router", "domains", f)); ok(n <= 1200, `router/domains/${f}: ~${n} tok (budget 1200; split the domain)`); }
+
+// 8. nothing upstream is committed
+if (existsSync(join(HOME, ".git"))) {
+  const tracked = execFileSync("git", ["-C", HOME, "ls-files", "vendor"], { encoding: "utf8" }).trim();
+  ok(!tracked, `vendor/ files are tracked by git (never commit upstream code): ${tracked.split("\n")[0]}`);
 }
 
 if (fails.length) { console.error(fails.map((m) => "FAIL " + m).join("\n")); process.exit(1); }

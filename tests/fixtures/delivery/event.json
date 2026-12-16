@@ -1,0 +1,8 @@
+{
+ "action": "edited",
+ "pull_request": {
+  "number": 14,
+  "draft": false,
+  "body": "## Linked issue\n\nCloses #12\n\n## Summary\n\nAdds `--department` to find-skill; departments are read from router/departments.md.\n\n## Requirements traceability\n\n| Requirement | Implementation | Verification |\n|---|---|---|\n| FR-01, AC-01 | scripts/find-skill.mjs `--department` | test.mjs \"find-skill department filter\" |\n| FR-02, AC-02 | scripts/find-skill.mjs exit 2 | test.mjs \"find-skill unknown department\" |\n\n## Architecture compliance\n\n- [x] Follows the existing structure\n- [x] Reuses existing scripts and cards\n- [x] No new dependencies\n- [x] No unrelated refactoring or files\n\n## Testing\n\n- [x] `node scripts/check.mjs` passes\n- [x] `node scripts/test.mjs` passes\n- [x] New or changed behavior has a test\n- [ ] Error paths are tested — N/A: covered by AC-02 test above\n\n## Security\n\n- [x] No secrets committed\n- [x] No upstream code copied\n- [x] New outward actions ask first\n\n## Documentation\n\n- [x] README updated\n- [ ] measure.mjs output — N/A: routing unchanged\n\n## Evidence\n\n```\n$ node scripts/test.mjs\nall tests passed\n```\n\n## Limitations\n\nNone\n\n## Declaration\n\n- [x] This PR implements only the linked issue\n- [x] Every acceptance criterion was verified\n"
+ }
+}

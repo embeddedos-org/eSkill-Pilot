@@ -1,6 +1,6 @@
 ---
 name: skillpilot-nexus
-description: Router to ~100 curated skills plus ~450 searchable ones. Use for UI/UX and web design, frontend (React, shadcn, Tailwind, HeroUI), animation, architecture and backend, engineering workflow (plan, TDD, debug, review), testing, accessibility and security, office documents, brand and slides, visual explainers and diagrams, sales and marketing, and token saving (long logs, repo maps, handoffs, usage stats). Loads only one matching skill.
+description: Router to ~130 curated skills plus ~480 searchable ones. Use for UI/UX and web design, frontend (React, shadcn, Tailwind, HeroUI), animation, architecture and backend, engineering workflow (plan, TDD, debug), GitHub issue-to-PR delivery (issues, PRs, code review), testing, accessibility and security, office documents, brand and slides, visual explainers and diagrams, sales and marketing, and token saving (long logs, repo maps, handoffs, usage stats). Loads only one matching skill.
 ---
 
 # SkillPilot Nexus router
@@ -17,7 +17,8 @@ Loads ONE skill on demand. Read nothing else in this repo unless a step says so.
 | Animation, motion, transitions, gestures | `router/domains/animation.md` |
 | Brand voice, logos, banners, slide decks, themes | `router/domains/brand-graphics.md` |
 | Diagrams, charts, 3D/isometric explainers, factories, biology, generative art | `router/domains/visuals.md` |
-| Plan, spec, tickets, TDD, debugging, code review, git/PR, CI, skills, MCP, CLIs | `router/domains/engineering.md` |
+| Plan, spec, TDD, debugging, parallel agents, skills, MCP, CLIs | `router/domains/engineering.md` |
+| GitHub issue → PR: write/triage issues, worktrees, implement an issue, PR body, code review, PR comments, CI failures, PR queue | `router/domains/delivery.md` |
 | System design, APIs, databases, backend, Docker/K8s, deployment patterns | `router/domains/architecture.md` |
 | Testing, browser QA, accessibility, Lighthouse, security review, threat model | `router/domains/quality.md` |
 | PDF, Word, Excel, PowerPoint, internal comms, co-writing docs | `router/domains/documents.md` |
@@ -32,7 +33,7 @@ Loads ONE skill on demand. Read nothing else in this repo unless a step says so.
 ## 2. Pick one skill in that index
 
 Read the domain file (~0.4-1.3k tok). Pick the single best row; follow its tie-breakers.
-No row fits: run `node $NEXUS_HOME/scripts/find-skill.mjs "<task words>"` (searches all ~450 installed skills, prints the top 5 with dir and cost). Load the top hit only if its description clearly fits; otherwise work without a skill.
+No row fits: run `node $NEXUS_HOME/scripts/find-skill.mjs "<task words>"` (searches all ~480 installed skills, prints the top 5 with dir and cost). Load the top hit only if its description clearly fits; otherwise work without a skill.
 Never load two skills for one step. A later step of the work may use a different skill.
 
 ## 3. Load it

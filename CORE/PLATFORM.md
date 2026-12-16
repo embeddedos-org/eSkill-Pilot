@@ -12,6 +12,7 @@ The owner's 2026-12-14 plan asks eSkill-Pilot to become the foundation of a comp
 | Task router | router step 1-2, tie-breakers per domain | done (agent-side, instructions) |
 | Departments | `router/departments.md`: department → domains, approval list | done (routing only) |
 | Approvals | "ask before" rules in router step 3 and departments table | instructions only; not enforced |
+| Issue → PR delivery | `router/domains/delivery.md`, `.github/` forms + PR template, `prcheck.mjs`, CI | done in repo; GitHub ruleset not applied |
 | Token intelligence | built-ins `log-trim`, `repo-map`, `code-first`, `context-handoff`, `token-stats`; `scripts/measure.mjs` | done |
 | Execution engine | the user's agent (Claude Code) executes; Nexus has no runtime | by design |
 | Orchestrator / agent manager | the agent's own subagents (`dispatching-parallel-agents`, `subagent-driven-development`) | borrowed, not built |
@@ -41,11 +42,12 @@ Candidate home for the service, from repo descriptions only (code not read): `em
 
 1. **Registry metadata (this repo).** Add optional `departments`, `risk` (`read` / `write` / `outward`) and `requires` (MCP servers, API keys) per skill in `sources.json`; `check.mjs` validates them; `find-skill --department X` filters. *No server needed.*
 2. **Machine-readable export (this repo).** `scripts/export.mjs` writes `registry.json` (skills, dirs, domains, departments, risk) for any orchestrator to consume.
-3. **Approvals as hooks (this repo, Claude Code).** Ship optional Claude Code hooks that block `outward` actions (git push, deploy CLIs, mail/post MCP tools) until the user confirms. Enforced locally, still single-user.
-4. **Workspace service (new repo or eVera).** Identities and roles; permission checks happen in the connectors, not in prompts; every tool call and approval written to an audit log.
-5. **Connectors via MCP.** Microsoft 365, Google Workspace, Slack, Notion as MCP servers with per-role scopes; Nexus routes to skills, the service decides which connectors a user's session receives.
-6. **Orchestrator.** Plan → assign one skill per step → human review gates for `outward` steps → deliver. Evaluate LangGraph (stateful, MIT) vs CrewAI (MIT) vs the agent's native subagents before writing one.
-7. **Dashboard and analytics.** Tasks, approvals, and token usage per team (extend `token-stats` to the service's logs).
+3. **Delivery gate (this repo, done 2026-12-16).** Issue forms, PR traceability check, CI gate; see [DELIVERY.md](DELIVERY.md). Branch ruleset pending maintainer approval.
+4. **Approvals as hooks (this repo, Claude Code).** Ship optional Claude Code hooks that block `outward` actions (git push, deploy CLIs, mail/post MCP tools) until the user confirms. Enforced locally, still single-user.
+5. **Workspace service (new repo or eVera).** Identities and roles; permission checks happen in the connectors, not in prompts; every tool call and approval written to an audit log.
+6. **Connectors via MCP.** Microsoft 365, Google Workspace, Slack, Notion as MCP servers with per-role scopes; Nexus routes to skills, the service decides which connectors a user's session receives.
+7. **Orchestrator.** Plan → assign one skill per step → human review gates for `outward` steps → deliver. Evaluate LangGraph (stateful, MIT) vs CrewAI (MIT) vs the agent's native subagents before writing one.
+8. **Dashboard and analytics.** Tasks, approvals, and token usage per team (extend `token-stats` to the service's logs).
 
 ## Non-negotiables carried from the plan
 

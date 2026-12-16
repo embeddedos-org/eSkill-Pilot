@@ -1,0 +1,9 @@
+# Protected areas: changes here need a code owner's review once the branch ruleset
+# requires it (CORE/DELIVERY.md). Everything else needs any maintainer's review.
+/skill/          @srpatcha
+/router/         @srpatcha
+/sources.json    @srpatcha
+/scripts/        @srpatcha
+/.github/        @srpatcha
+/CORE/           @srpatcha
+/skills/issue-to-pr/ @srpatcha

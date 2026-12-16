@@ -29,7 +29,8 @@ Routing is two-level: `skill/SKILL.md` picks one of 11 domains, `router/domains/
 
 - `skill/SKILL.md` is the router template. `install.sh` renders `@NEXUS_HOME@` to the absolute repo path and writes it to `~/.claude/skills/skillpilot-nexus/SKILL.md`.
 - `vendor/` is gitignored. Never commit upstream code.
-- `scripts/check.mjs` must pass before every commit. `scripts/measure.mjs` reports the token estimate.
+- `scripts/check.mjs` must pass before every commit (CI runs it as `nexus-check`). It also enforces budgets: router description ≤500 chars, router ≤1.6k tok, each domain index ≤1.2k tok; split a domain rather than raise a budget. `scripts/measure.mjs` reports the token estimate.
+- Changes go through an issue and a PR that traces it: [DELIVERY.md](DELIVERY.md).
 
 ## Adding a skill
 
