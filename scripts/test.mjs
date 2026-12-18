@@ -47,6 +47,18 @@ t("tokstats dedupes split messages", () => {
   for (const [k, v] of Object.entries(want)) if (s[k] !== v) throw new Error(`${k}=${s[k]}, want ${v}`);
   if (s.tools.Bash !== 1 || s.resultChars.Bash !== 40) throw new Error("tool accounting");
 });
+t("tokstats reports lines it could not parse", () => {
+  const d = mkdtempSync(join(tmpdir(), "tokstats-"));
+  try {
+    const f = join(d, "session.jsonl");
+    const ok = JSON.stringify({ type: "assistant", uuid: "u1", message: { id: "msg_1", content: [], usage: { input_tokens: 5, output_tokens: 1 } } });
+    writeFileSync(f, ok + "\n" + '{"type":"assistant","message":{"id":"msg_2","usage":{"input_tokens":999');
+    const out = run("node", [S("token-stats/tokstats.mjs"), f]);
+    has(out, "skipped 1 line(s)");
+    const [clean] = JSON.parse(run("node", [S("token-stats/tokstats.mjs"), f, "--json"]));
+    if (clean.skipped !== 1 || clean.requests !== 1) throw new Error(`skipped=${clean.skipped} requests=${clean.requests}`);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
 t("officetext docx/xlsx/pptx", () => {
   const d = mkdtempSync(join(tmpdir(), "office-"));
   try {

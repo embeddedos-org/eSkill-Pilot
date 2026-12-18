@@ -37,7 +37,7 @@ function parse(file, s) {
   const toolName = new Map();
   for (const line of readFileSync(file, "utf8").split("\n")) {
     if (!line) continue;
-    let e; try { e = JSON.parse(line); } catch { continue; }
+    let e; try { e = JSON.parse(line); } catch { s.skipped++; continue; }
     if (e.type === "assistant" && e.message) {
       const m = e.message;
       for (const c of m.content || []) if (c.type === "tool_use") {
@@ -70,7 +70,7 @@ function parse(file, s) {
 
 const sessions = files.map((file) => {
   const s = { session: basename(file, ".jsonl"), requests: 0, input: 0, cacheWrite: 0, cacheRead: 0, output: 0,
-    thinking: 0, models: {}, tools: {}, resultChars: {}, biggest: [], seen: new Set(), subagents: 0 };
+    thinking: 0, models: {}, tools: {}, resultChars: {}, biggest: [], seen: new Set(), subagents: 0, skipped: 0 };
   parse(file, s);
   const sub = join(file.replace(/\.jsonl$/, ""), "subagents");
   if (existsSync(sub)) for (const f of readdirSync(sub).filter((f) => f.endsWith(".jsonl"))) { s.subagents++; parse(join(sub, f), s); }
@@ -87,6 +87,7 @@ for (const s of sessions) {
   console.log(`session ${s.session.slice(0, 8)}  requests ${s.requests}${s.subagents ? ` (incl. ${s.subagents} subagents)` : ""}  models ${Object.keys(s.models).join(",") || "-"}`);
   console.log(`  input ${k(totalIn)} = uncached ${k(s.input)} + cache write ${k(s.cacheWrite)} + cache read ${k(s.cacheRead)} (${totalIn ? Math.round((100 * s.cacheRead) / totalIn) : 0}% read from cache)`);
   console.log(`  output ${k(s.output)} (thinking ${k(s.thinking)})`);
+  if (s.skipped) console.log(`  WARNING: skipped ${s.skipped} line(s) that are not valid JSON; totals may be low`);
   const tools = Object.entries(s.tools).sort((a, b) => (s.resultChars[b[0]] || 0) - (s.resultChars[a[0]] || 0));
   if (tools.length) console.log("  tool results added ~tok (calls): " + tools.map(([t, n]) => `${t} ${k(Math.round((s.resultChars[t] || 0) / 4))} (${n})`).join(", "));
   if (s.biggest.length) console.log("  largest results ~tok: " + s.biggest.map((b) => `${b.tool} ${k(Math.round(b.chars / 4))}`).join(", "));
