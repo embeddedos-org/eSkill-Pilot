@@ -38,7 +38,7 @@ Full rows with folders and body costs: [router/domains/](router/domains/). Depar
 
 | Skill | Does |
 |---|---|
-| `log-trim` | build/test/simulator log → errors with context, repeats collapsed (341 → 14 lines on the gcc fixture) |
+| `log-trim` | build/test/simulator log → errors with context, repeats collapsed (341 → 15 lines on the gcc fixture) |
 | `repo-map` | repo map (dirs, symbols, includes) and diff map (touched functions) |
 | `local-files` | PDF pages, DOCX/XLSX/PPTX text, OCR, image resize/convert/dedupe, locally |
 | `code-first` | code → tool → smallest-model ladder; budgets and stop rules |
