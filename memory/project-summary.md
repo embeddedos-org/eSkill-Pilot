@@ -2,6 +2,10 @@
 
 Running log of decisions. Newest first. Keep each entry to a few lines.
 
+## 2026-12-22: vc-fundraising suite (business domain)
+- Adopted `tjboudreaux/cc-skills-vc-fundraising` @ `dc227c8` (MIT, 151 stars) as suite `vc-fundraising`: routes `fundraising-narrative` and `investor-relations`. It is a Claude Code plugin; its 5 agent prompts are checked out (`agents/`) as one-per-step reference playbooks named in the card (needed for scoring, Q&A and a raise plan), its 6 slash commands are not. 193 routed.
+- **Decision: knowledge only, founder decides.** The card forbids invented metrics and sending anything to investors, and flags that upstream quotes statistics without sources. `investor-materials` (ECC) keeps one-pagers, memos and models; tie-breakers in `router/domains/business.md`.
+
 ## 2026-12-16: v0.8 gap cards
 - Seven built-in cards for needs with no maintained upstream skill: `load-testing`, `model-quantization`, `misra-check`, `functional-safety-docs`, `changelog`, `license-compliance`, `llm-evals`. Commands checked against each tool's README/source (k6 run examples, Locust headless flags, llama.cpp quantize README, ONNX Runtime `quantize_dynamic` signature, cppcheck misra.py usage, git-cliff args, pip-licenses/go-licenses/license-checker gates, promptfoo); tools not installed locally, so not executed. 191 routed.
 

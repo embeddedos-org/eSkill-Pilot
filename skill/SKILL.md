@@ -1,6 +1,6 @@
 ---
 name: skillpilot-nexus
-description: Router to ~190 curated skills plus ~680 searchable ones. Use for UI/UX and web design, frontend (React, shadcn, Tailwind), animation, embedded C, PCB/FPGA, language idioms, architecture and backend, engineering workflow (plan, TDD, debug), GitHub issue-to-PR delivery, testing, accessibility and security, office documents, brand and slides, diagrams, sales and marketing, and token saving (long logs, repo maps, handoffs, usage stats). Loads only one matching skill.
+description: Router to ~190 curated skills plus ~680 searchable ones. Use for UI/UX and web design, frontend (React, shadcn, Tailwind), animation, embedded C, PCB/FPGA, language idioms, architecture and backend, engineering workflow (plan, TDD, debug), GitHub issue-to-PR delivery, testing, accessibility and security, office documents, brand and slides, diagrams, sales, marketing and fundraising, and token saving (long logs, repo maps, handoffs, usage stats). Loads only one matching skill.
 ---
 
 # SkillPilot Nexus router
@@ -25,7 +25,7 @@ Loads ONE skill on demand. Read nothing else in this repo unless a step says so.
 | Writing idiomatic Python, TypeScript, Rust, Django, NestJS, Kotlin, Swift, Flutter, Bash | `router/domains/languages.md` |
 | Testing, browser QA, accessibility, Lighthouse, security review, threat model, dependency/MCP supply chain | `router/domains/quality.md` |
 | PDF, Word, Excel, PowerPoint, internal comms, co-writing docs | `router/domains/documents.md` |
-| Sales outreach, market research, marketing, SEO, investor materials | `router/domains/business.md` |
+| Sales outreach, market research, marketing, SEO, fundraising pitch, investor updates and materials | `router/domains/business.md` |
 | Long logs, unfamiliar repo or diff, context limit, token usage, cheaper path | `router/domains/tokens.md` |
 
 - Not one of these: this router does not apply. Stop and work normally.

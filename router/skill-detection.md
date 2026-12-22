@@ -17,5 +17,5 @@ Step 1 of the router picks a domain; the domain file's tie-breakers pick the ski
 | languages | idiomatic Python/TypeScript/Rust, Django, NestJS, Kotlin, Android, SwiftUI, iOS, Flutter, Dart, type hints, tsconfig | a framework row elsewhere (FastAPI, React, Go) |
 | quality | accessibility, WCAG, Lighthouse, E2E, Playwright, browser test, security review, threat model | writing features |
 | documents | PDF, Word, docx, Excel, xlsx, PowerPoint, pptx, extract, OCR, memo, newsletter | HTML slides (brand-graphics) |
-| business | cold email, prospect, market research, competitors, campaign, SEO, investor, pitch content | sending or posting |
+| business | cold email, prospect, market research, competitors, campaign, SEO, investor, pitch content, fundraising, pitch story, why now, investor update, board deck content | sending or posting |
 | tokens | huge log, new repo, what changed, context limit, handoff, token usage, cheaper model | short task in a known file |

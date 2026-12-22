@@ -36,6 +36,7 @@ SkillPilot Nexus does **not** include upstream code. `scripts/install.sh` fetche
 | magic-ui | https://github.com/magicuidesign/magicui (`skills/magic-ui`) | MIT |
 | heroui (suite) | https://github.com/heroui-inc/heroui (`skills/`) | Apache-2.0 |
 | daisyui | https://github.com/saadeghi/daisyui (`skills/daisyui`) | MIT |
+| vc-fundraising (suite) | https://github.com/tjboudreaux/cc-skills-vc-fundraising (`skills/` and `agents/` only) | MIT |
 
 **No license stated (vercel-labs/agent-skills):** Nexus does not redistribute it; `install.sh` fetches it for local use. Check the owner's terms before commercial redistribution.
 

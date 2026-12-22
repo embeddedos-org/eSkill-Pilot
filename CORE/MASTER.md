@@ -25,7 +25,7 @@ Start here. Each line points at one file. Read only the one you need.
 
 ```
 agent turn
-  └─ sees ONE description: skillpilot-nexus  (~120 tok, instead of ~13.1k for 168 upstream skills)
+  └─ sees ONE description: skillpilot-nexus  (~120 tok, instead of ~13.3k for 170 upstream skills)
        └─ task matches → reads skill/SKILL.md (router, ~1.5k tok) → one router/domains/<d>.md (0.3-1.1k)
             └─ picks ONE skill (or find-skill for the long tail) → reads its SKILL.md  (or 1-2 sales files)
                  └─ reads only the references that skill names

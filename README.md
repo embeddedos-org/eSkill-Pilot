@@ -1,8 +1,8 @@
 # SkillPilot Nexus
 
-**One skill installed. 191 curated skills routed by domain, ~680 searchable. About 12,900 fewer tokens on every turn.**
+**One skill installed. 193 curated skills routed by domain, ~680 searchable. About 13,200 fewer tokens on every turn.**
 
-Agent Skills cost tokens in two ways. Each installed skill's *description* goes into every turn; its *body* loads only when the skill is used. Installing the 168 routed upstream skills directly would cost about 13.1k tokens per turn before you ask for anything. SkillPilot Nexus installs one router skill (about 120 tokens per turn). The router picks a domain, then one skill, and loads only that.
+Agent Skills cost tokens in two ways. Each installed skill's *description* goes into every turn; its *body* loads only when the skill is used. Installing the 170 routed upstream skills directly would cost about 13.3k tokens per turn before you ask for anything. SkillPilot Nexus installs one router skill (about 120 tokens per turn). The router picks a domain, then one skill, and loads only that.
 
 ```
 agent turn ── 1 description (~120 tok) ── task matches ── router (~1.5k tok)
@@ -27,7 +27,7 @@ agent turn ── 1 description (~120 tok) ── task matches ── router (~1
 | languages | `python-patterns`, `typescript-patterns`, `rust-patterns`, `django-patterns`, `swiftui-patterns`, `bash-scripting` | ECC, Mindrally |
 | quality | `web-qa`, `webapp-testing`, `playwright`, `accessibility`, `security-threat-model` | built in, anthropics, openai, ECC |
 | documents | `local-files`, `docx`, `xlsx`, `pptx`, `pdf`, `internal-comms` | built in, anthropics |
-| business | `sales`, `market-research`, `marketing-campaign`, `seo`, `investor-materials` | sellbird, ECC |
+| business | `sales`, `market-research`, `marketing-campaign`, `seo`, `investor-materials`, `fundraising-narrative`, `investor-relations` | sellbird, ECC, vc-fundraising |
 | tokens | `log-trim`, `repo-map`, `code-first`, `context-handoff`, `token-stats` | built in, ECC |
 
 Full rows with folders and body costs: [router/domains/](router/domains/). Department → domain map and approval rules: [router/departments.md](router/departments.md). embeddedos-org repo → domains → first skills: [router/org-repos.md](router/org-repos.md). What was evaluated and why each repo was or wasn't adopted: [integrations/skill-library.md](integrations/skill-library.md).
@@ -92,9 +92,9 @@ node scripts/measure.mjs                # token estimate
 
 | | tokens |
 |---|---|
-| Descriptions of the 168 routed upstream skills, installed directly (every turn) | ~13,059 |
-| Description, Nexus router (every turn) | ~117 |
-| **Saving per turn** | **~12,942** |
+| Descriptions of the 170 routed upstream skills, installed directly (every turn) | ~13,304 |
+| Description, Nexus router (every turn) | ~120 |
+| **Saving per turn** | **~13,184** |
 | Router body + one domain index (once per routed task) | ~1,750-2,550 |
 | Skill body (only the chosen one) | 0.3k-8.4k |
 

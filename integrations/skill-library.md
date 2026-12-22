@@ -28,6 +28,7 @@ Rule used: adopt a repo only if it ships **Agent Skills for users** (a `SKILL.md
 | [FradSer/dotclaude](https://github.com/FradSer/dotclaude) `use-kicad-cli` (added 2026-12-16) | MIT | 1 | embedded |
 | [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) `pcb` (added 2026-12-16) | MIT | 1 (review-only by default) | hardware |
 | [Mindrally/skills](https://github.com/Mindrally/skills) (added 2026-12-16) | Apache-2.0 | 5 of 265+ | hardware, languages, architecture, engineering |
+| [tjboudreaux/cc-skills-vc-fundraising](https://github.com/tjboudreaux/cc-skills-vc-fundraising) (added 2026-12-22) | MIT | 2 of 2 skills; 5 agent prompts as one-per-step playbooks; 6 slash commands not installed | business |
 
 ## Not adopted as skills
 

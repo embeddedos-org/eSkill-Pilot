@@ -648,6 +648,24 @@
       ],
       "license": "Apache-2.0",
       "note": "265+ short guideline skills; only these 5 are checked out (gap fill: shell, RTL/FPGA, observability, data analysis)."
+    },
+    {
+      "name": "vc-fundraising",
+      "repo": "https://github.com/tjboudreaux/cc-skills-vc-fundraising",
+      "commit": "dc227c825356ef5aeab1fe7ce4928c2cd21becec",
+      "skill_path": "skills",
+      "sparse": [
+        "skills",
+        "agents"
+      ],
+      "mode": "suite",
+      "provides": [
+        "fundraising-narrative",
+        "investor-relations"
+      ],
+      "license": "MIT",
+      "needs": [],
+      "note": "A Claude Code plugin; only its two skills are routed. agents/ is checked out as reference playbooks, one per step, named in the card (needed for pitch scoring, investor Q&A and a raise plan; optional for narrative building and updates). commands/ and the plugin manifest are not checked out. 151 stars at adoption."
     }
   ],
   "builtin": [

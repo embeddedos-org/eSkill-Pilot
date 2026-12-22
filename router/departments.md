@@ -4,7 +4,7 @@ Read when the user names a department or role. It narrows the domain choice and 
 
 | Department | Read these domain indexes | Typical skills | Always ask before |
 |---|---|---|---|
-| Executive | documents, business | internal-comms, doc-coauthoring, market-research | sending messages, accepting meetings |
+| Executive | documents, business | internal-comms, doc-coauthoring, market-research, investor-relations | sending messages (investor updates included), accepting meetings |
 | Administration | documents, tokens | local-files, docx, pdf | sending email, sharing files externally |
 | Finance | documents, tokens | xlsx, code-first, local-files | payments, approving invoices, editing ledgers |
 | HR | documents | local-files, docx, doc-coauthoring | changing employee records, contacting candidates; treat CVs and personnel data as confidential |
