@@ -28,6 +28,11 @@ Expected route for sample prompts. Use as a manual eval set: give the prompt to 
 | "One bar chart for slide 4" | `seecode` |
 | "Write a cold email to a VP Eng at a Series A startup" | `sales` |
 | "They said 'no budget this quarter', how do I reply?" | `sales` |
+| "Our seed pitch feels flat. What's our 'why now' and how should the story go?" | `fundraising-narrative` |
+| "Score this pitch deck the way a VC partner would" | `fundraising-narrative` (+ `agents/pitch-analyst.md`) |
+| "Draft this month's investor update from these numbers" | `investor-relations` |
+| "We missed the quarter. How do I tell the board?" | `investor-relations` |
+| "Write a one-page investor memo and a 3-year model" | `investor-materials` |
 | "The ebuild run failed, here's 3,000 lines of output" | `log-trim` |
 | "EoSim test log is huge, find why the UART test failed" | `log-trim` |
 | "I'm new to the eos repo, where is the scheduler and what calls it?" | `repo-map` |

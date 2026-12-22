@@ -174,6 +174,7 @@ t("find-skill ranks expected skill first (needs vendor/)", () => {
     "bootloader signed image rollback review": "secure-boot-review", "eosim simulation firmware qemu renode": "eosim",
     "linker script region overflowed": "linker-scripts", "kicad drc gerber export": "use-kicad-cli", "org workflow allowlist linked issue sbom": "org-ci",
     "k6 load test api latency": "load-testing", "gguf quantize llama.cpp perplexity": "model-quantization", "misra cppcheck deviation": "misra-check",
+    "investor update monthly board deck": "investor-relations", "pitch narrative why now earned secret": "fundraising-narrative",
     "hazard log fmea traceability": "functional-safety-docs", "dependency license copyleft": "license-compliance", "llm eval set regression rag": "llm-evals" };
   for (const [q, want] of Object.entries(cases)) {
     const [top] = JSON.parse(run("node", ["scripts/find-skill.mjs", q, "--json", "--n", "1"]));
