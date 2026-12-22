@@ -665,7 +665,7 @@
       ],
       "license": "MIT",
       "needs": [],
-      "note": "A Claude Code plugin; only its two skills are routed. agents/ is checked out as optional reference playbooks (pitch scoring, investor Q&A, raise plan, update template), one per task, named in the card. commands/ and the plugin manifest are not checked out. 151 stars at adoption."
+      "note": "A Claude Code plugin; only its two skills are routed. agents/ is checked out as reference playbooks, one per step, named in the card (needed for pitch scoring, investor Q&A and a raise plan; optional for narrative building and updates). commands/ and the plugin manifest are not checked out. 151 stars at adoption."
     }
   ],
   "builtin": [

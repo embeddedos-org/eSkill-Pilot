@@ -29,10 +29,11 @@ Expected route for sample prompts. Use as a manual eval set: give the prompt to 
 | "Write a cold email to a VP Eng at a Series A startup" | `sales` |
 | "They said 'no budget this quarter', how do I reply?" | `sales` |
 | "Our seed pitch feels flat. What's our 'why now' and how should the story go?" | `fundraising-narrative` |
-| "Score this pitch deck the way a VC partner would" | `fundraising-narrative` (+ playbook `vendor/vc-fundraising/agents/pitch-analyst.md`) |
-| "Grill me with the questions a Series A partner will ask" | `fundraising-narrative` (+ playbook `vendor/vc-fundraising/agents/qa-coach.md`) |
+| "Score this pitch deck the way a VC partner would" | `fundraising-narrative` (+ playbook `pitch-analyst.md`, per the card) |
+| "Grill me with the questions a Series A partner will ask" | `fundraising-narrative` (+ playbook `qa-coach.md`, per the card) |
 | "The story is agreed. Write the text for our seed deck" | `investor-materials` |
 | "Draft this month's investor update from these numbers" | `investor-relations` |
+| "Plan our Series A raise: are we ready, and what happens week by week?" | `investor-relations` (+ playbook `fundraise-strategist.md`, per the card) |
 | "We missed the quarter. How do I tell the board?" | `investor-relations` |
 | "Write a one-page investor memo and a 3-year model" | `investor-materials` |
 | "The ebuild run failed, here's 3,000 lines of output" | `log-trim` |
