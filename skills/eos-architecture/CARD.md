@@ -1,7 +1,7 @@
 # eos-architecture (built in)
 
 - **What:** The architecture rules for embeddedos-org, as a placement table, ADR rules and a checker for a diff.
-- **Use for:** The first step of any code or design change in an org repo; "where does this belong?"; checking a PR against the architecture.
+- **Use for:** The first step of any code or design change in an org repo; "where does this belong?"; "which layer may depend on the kernel or HAL?"; checking a PR against the architecture.
 - **Not for:** Architecture of non-org projects (`system-architect`). Changing the architecture: that is an ADR, decided by the maintainers, never by an agent.
 - **Needs:** git and node.
 
@@ -14,6 +14,8 @@
 On 2026-12-24 every ADR was **Proposed**, and 201-210 were on the unmerged branch `docs/ecosystem-v10-2-1`. So: follow the rules for new work, but never write "complies with ADR-NNN" while it is Proposed. Read the ADR's current status before you rely on it.
 
 ## Before writing
+
+`issue-to-pr` comes first: the task has an issue and `taskgate.mjs` printed PASS.
 
 1. Name the owner repo from the table. Wrong repo → stop and tell the user.
 2. Read the ADR for each rule the change touches.
@@ -32,17 +34,40 @@ On 2026-12-24 every ADR was **Proposed**, and 201-210 were on the unmerged branc
 | Choosing component versions | `embeddedos-stack` | `ebuild` |
 | Simulation, hardware-in-the-loop | `EoSim` | |
 | Boards, ECAD, BOM, V0-V4 validation | `ePhysicalAI-PCB-Hardware-Designs` | board facts written by hand elsewhere |
+| Host data, events, history | `eDB` | a second database or identity store |
+| Workflows, tool orchestration | `eFlow` | direct actuator or build control |
+| Agent UI / chat connectors | `eVera` / `eSyncBridge-Agents` | direct device access |
+| Browser, office apps, app catalog | `eBrowser`, `eOffice`, `eApps` | new copies of other repos; own identity or storage |
+| Health / aerospace domain work | `eos-health` / `eos-aero` | claims of clinical or flight approval |
+| Websites, docs, books | `www.embeddedos.org`, `embeddedos-org`, `embeddedos-org.github.io`, `eBooks` | hand-written status or compatibility claims |
+| Org policy, shared CI, ADR register | `.github` | product code |
 | Processor / FPGA fabric research | `epu` / `eFPGA` | |
 
-Rules with their ADR and status: `rules.json` (11 rules, one line each).
+Rules with their ADR and status: `rules.json` (12 rules, one line each).
+
+**Layers inside `eos`: what may depend on what** (from its CMake link graph; top may use lower, never the reverse):
+
+```
+application → services/* → kernel, drivers, net, power → hal → platform backend
+```
+
+`kernel`, `drivers`, `net` and `power` do not include each other. Shared types go in `include/eos/`. Runtime layers L1-L10 (silicon to applications) are the org-wide view: `.github` `docs/ecosystem/architecture.md` section 1.2.
 
 ## Before the PR
 
 ```bash
-node $NEXUS_HOME/skills/eos-architecture/archcheck.mjs -C <repo> --base origin/master
+node $NEXUS_HOME/skills/eos-architecture/archcheck.mjs -C <repo>           # compares with the remote default branch
 ```
 
 `WARN` = the ADR is Proposed; `FAIL` = it is Accepted, or `--strict` was passed. Fix each finding, or list it in the PR under "Risk and rollout" with the reason. Never silence a rule. Repo guards also apply: eos `scripts/check_third_party.py`, ebuild `scripts/check_vendor_drift.py`.
+
+To run it in a product repo's `ci.yml` (maintainer's decision; needs `fetch-depth: 0` on the repo checkout):
+
+```yaml
+- uses: actions/checkout@<sha>
+  with: { repository: embeddedos-org/eSkill-Pilot, ref: <full sha>, path: .nexus }
+- run: node .nexus/skills/eos-architecture/archcheck.mjs --base "origin/${{ github.base_ref }}"
+```
 
 The script sees file paths and added lines only. Check these yourself:
 

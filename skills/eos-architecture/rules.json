@@ -6,6 +6,7 @@
     "eBoot": "embeddedos-org/eBoot@9e34e24 docs/adr"
   },
   "rules": {
+    "LAYER": { "adr": "eos architecture.md section 3", "status": "proposed", "text": "In eos, kernel, drivers, net and power use only hal and the shared include/; hal uses none of them. Services sit on top. Same direction as target_link_libraries." },
     "CRYPTO": { "adr": "ADR-012", "status": "proposed", "text": "No new hand-written or pasted crypto primitive. eos uses Mbed TLS through PSA; eBoot links a verify-only subset." },
     "VENDOR-HAL": { "adr": "ADR-015", "status": "proposed", "text": "A new chip family is a thin adapter over CMSIS and the vendor SDK. Register-level drivers only where no SDK exists, recorded in the board profile." },
     "THIRD-PARTY": { "adr": "ADR-017", "status": "proposed", "text": "External source lives only in third_party/<name>/ with UPSTREAM and LICENSE, and a new dependency needs an ADR." },

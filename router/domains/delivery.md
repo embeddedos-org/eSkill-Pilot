@@ -1,10 +1,10 @@
 # Domain: delivery (GitHub issue → spec → PR → review → maintainer merge)
 
-Rule for every row: work starts from an issue with acceptance criteria and ends in a PR that traces each one (`issue-to-pr` card). Never merge; a maintainer does.
+Rule for every row: work starts from an issue with acceptance criteria and ends in the one PR that traces each one (`issue-to-pr` card; `taskgate.mjs` must PASS before the first edit). Never merge; a maintainer does.
 
 | Task looks like | Skill | SKILL_DIR (under NEXUS_HOME) | Body |
 |---|---|---|---|
-| Write an issue as an implementation-ready requirement, or check an issue/PR body before submitting | `issue-to-pr` | `skills/issue-to-pr` | ~0.8k |
+| Write an issue as an implementation-ready requirement, or check an issue/PR body before submitting | `issue-to-pr` | `skills/issue-to-pr` | ~1.1k |
 | Make one existing issue agent-ready (scope, criteria, checks, likely files) | `ziw-triage` | `vendor/zaks/skills/ziw-triage` | ~0.9k |
 | Sort an inbound queue of issues and outside PRs (labels, roles, briefs) | `matt-triage` | `vendor/mattpocock/skills/engineering/triage` | ~1.6k |
 | Ready spec or epic → fewest one-PR issues, full bodies, dependency order | `ziw-to-issues` | `vendor/zaks/skills/ziw-to-issues` | ~0.6k |

@@ -49,6 +49,7 @@ Full rows with folders and body costs: [router/domains/](router/domains/). Depar
 
 | Skill | Does |
 |---|---|
+| `issue-to-pr` | hard rule for org repos: task → issue → one branch → one PR, checked by `taskgate.mjs` |
 | `eos-architecture` | where a change belongs, which ADR binds it, and `archcheck.mjs` to check a diff |
 | `embedded-c-review` | C11/C99 firmware review checklist + each repo's host-test commands |
 | `secure-boot-review` | eBoot/eFirmware/eSec/eIPC: verify-before-use, keys, rollback, A/B, AES-GCM, layout parity |
@@ -78,7 +79,7 @@ This repo follows the embeddedos-org governance from [embeddedos-org/.github](ht
 Needs `git` and `node`. Individual skills have their own needs (see `skills/<name>/CARD.md`).
 
 ```bash
-git clone git@github.com:embeddedos-org/eSkill-Pilot.git
+git clone https://github.com/embeddedos-org/eSkill-Pilot.git
 cd eSkill-Pilot
 scripts/install.sh                      # everything (~434 MB in vendor/, measured 2026-12-16)
 scripts/install.sh --only uipro,shadcn  # or pick sources; suite skill names also work

@@ -1,6 +1,6 @@
 # embeddedos-org repos → domains → first skills
 
-Read when working in an embeddedos-org repository. It narrows the domains; "First skills" are typical starting points, and a domain row that fits the task better wins. Repo facts from `gh repo list embeddedos-org` and each README, 2026-12-16 (31 repos). Org-wide rules for every repo: `eos-architecture` (first step of any code or design change; run its `archcheck.mjs` before the PR), `org-ci` (linked issue, allowed workflows, Conventional Commits) and `honest-status` (claims match evidence). Vulnerabilities: private email per `SECURITY.md`, never a public issue.
+Read when working in an embeddedos-org repository. It narrows the domains; "First skills" are typical starting points, and a domain row that fits the task better wins. Repo facts from `gh repo list embeddedos-org` and each README, 2026-12-16 (31 repos). Org-wide rules for every repo: **`issue-to-pr` (hard rule: task → issue → one branch → one PR; `taskgate.mjs` must PASS before the first edit)**, `eos-architecture` (next step of any code or design change; run its `archcheck.mjs` before the PR), `org-ci` (linked issue, allowed workflows, Conventional Commits) and `honest-status` (claims match evidence). Vulnerabilities: private email per `SECURITY.md`, never a public issue.
 
 | Repo | Stack | Domains | First skills |
 |---|---|---|---|

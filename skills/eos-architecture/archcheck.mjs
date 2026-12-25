@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Check a change in an embeddedos-org repository against the architecture rules in rules.json.
 // Looks only at what the change adds or touches, so existing debt is not reported.
-// Usage: node archcheck.mjs [-C DIR] [--repo NAME] [--base REF] [--strict] [--json]
-//   --base    compare the working tree with the merge base of REF (default origin/master)
+// Usage: node archcheck.mjs [-C DIR] [--repo NAME] [--base REF] [--rules FILE] [--strict] [--json]
+//   --base    compare the working tree with the merge base of REF (default: the remote default branch)
+//   --rules   read the rules from FILE instead of rules.json
 //   --strict  a proposed rule also fails (default: only accepted rules fail)
 // Exit: 0 no blocking finding, 1 blocking finding, 2 usage or git error.
 
@@ -12,13 +13,14 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const die = (m) => { console.error("archcheck: " + m); process.exit(2); };
-const opt = { dir: ".", repo: "", base: "origin/master", strict: false, json: false };
+const opt = { dir: ".", repo: "", base: "", rules: join(dirname(fileURLToPath(import.meta.url)), "rules.json"), strict: false, json: false };
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i], val = () => argv[++i] ?? die(`${a} needs a value`);
   if (a === "-C") opt.dir = val();
   else if (a === "--repo") opt.repo = val();
   else if (a === "--base") opt.base = val();
+  else if (a === "--rules") opt.rules = val();
   else if (a === "--strict") opt.strict = true;
   else if (a === "--json") opt.json = true;
   else die(`unknown option ${a}`);
@@ -27,7 +29,9 @@ const git = (...a) => {
   try { return execFileSync("git", ["-C", opt.dir, "-c", "core.quotePath=false", ...a], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] }); }
   catch (e) { die(`git ${a[0]} failed: ${String(e.stderr).trim().split("\n")[0]}`); }
 };
-const { rules } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "rules.json"), "utf8"));
+let rules;
+try { ({ rules } = JSON.parse(readFileSync(opt.rules, "utf8"))); } catch (e) { die(`cannot read ${opt.rules}: ${e.message}`); }
+for (const [k, r] of Object.entries(rules)) if (!["proposed", "accepted"].includes(r.status)) die(`rule ${k}: status must be proposed or accepted`);
 
 const top = git("rev-parse", "--show-toplevel").trim();
 opt.dir = top;
@@ -37,6 +41,7 @@ if (!opt.repo) {
 }
 const repo = opt.repo.toLowerCase();
 const isRepo = (...n) => n.includes(repo);
+if (!opt.base) opt.base = ["origin/HEAD", "origin/master", "origin/main"].find((r) => git("for-each-ref", "--format=x", `refs/remotes/${r}`).trim()) ?? die("no origin/master or origin/main; pass --base");
 const base = git("merge-base", opt.base, "HEAD").trim();
 
 const changed = []; // { st, path }
@@ -94,10 +99,29 @@ for (const l of lines.filter((l) => !snapshot(l.path))) {
     hit("ACTUATOR", `${l.path}:${l.n}`, l.text.trim());
 }
 
+// eos layers: each base module may use its own headers, the shared include/ and, except hal itself, hal.
+const BASE = ["hal", "kernel", "drivers", "net", "power"];
+if (isRepo("eos") && lines.some((l) => BASE.includes(l.path.split("/")[0]))) {
+  const owners = new Map();
+  for (const f of git("ls-files", "-co", "-z", "--exclude-standard", "--", "*.h").split("\0")) {
+    const m = f.match(/^(?:(.*)\/)?include\/(eos\/.+)$/);
+    if (m) owners.set(m[2], [...(owners.get(m[2]) || []), m[1] ? f.split("/")[0] : "include"]);
+  }
+  for (const l of lines) {
+    const mod = l.path.split("/")[0], h = l.text.match(/^\s*#\s*include\s*[<"](eos\/[^>"]+)/)?.[1];
+    if (!h || !BASE.includes(mod) || !isC(l.path) || isTest(l.path)) continue;
+    const own = owners.get(h) || [];
+    if (own.length && !own.some((o) => o === mod || o === "include" || (o === "hal" && mod !== "hal"))) hit("LAYER", `${l.path}:${l.n}`, `${mod} includes ${h} from ${own[0]}`);
+  }
+}
+
 const tests = added.filter((p) => isRepo("eos", "eboot", "efirmware", "eai", "ellm", "eni") && /^tests\/(.*\/)?(test_|main_)[^/]*\.c$/.test(p));
 if (tests.length) {
   const cmake = git("ls-files", "-co", "-z", "--exclude-standard", "--", "*CMakeLists.txt", "*.cmake").split("\0").filter((f) => f && existsSync(join(top, f))).map((f) => readFileSync(join(top, f), "utf8")).join("\n");
   for (const p of tests) {
+    const loop = [...cmake.matchAll(/((?:test_|main_)[\w-]*)\$\{\w+\}([\w-]*)\.c\b/g)].some(([, a, z]) => basename(p, ".c").startsWith(a) && basename(p, ".c").endsWith(z)
+      && new RegExp(`(^|\\W)${basename(p, ".c").slice(a.length, z.length ? -z.length : undefined)}(\\W|$)`, "m").test(cmake));
+    if (loop) continue;
     const stem = basename(p, ".c").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     if (!new RegExp(`(^|\\W)${stem}(\\W|$)`, "m").test(cmake)) hit("TEST-REG", p, "no CMake file references this test");
   }
