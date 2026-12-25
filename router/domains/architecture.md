@@ -2,6 +2,7 @@
 
 | Task looks like | Skill | SKILL_DIR (under NEXUS_HOME) | Body |
 |---|---|---|---|
+| **Any code or design change in an embeddedos-org repo**: where it belongs, which ADR binds it, compliance check | `eos-architecture` | `skills/eos-architecture` | ~0.9k |
 | System design or architecture review: scalability, APIs, data, failure modes | `system-architect` | `skills/system-architect` | ~0.4k |
 | Design deep modules; shared design vocabulary | `codebase-design` | `vendor/mattpocock/skills/engineering/codebase-design` | ~1.5k |
 | Find refactoring/deepening opportunities in a codebase | `improve-codebase-architecture` | `vendor/mattpocock/skills/engineering/improve-codebase-architecture` | ~1.5k |
@@ -24,6 +25,6 @@
 | Terraform/OpenTofu: modules, remote state, safe plan/apply, CI (apply: ask first) | `terraform-patterns` | `vendor/ecc/skills/terraform-patterns` | ~4.4k |
 | Observability design: OpenTelemetry traces, metrics, structured logs, correlation IDs | `observability-guidelines` | `vendor/mindrally/observability-guidelines` | ~0.9k |
 
-Tie-breakers: broad review → `system-architect` first, then one specific skill for the weakest area. Architecture diagram → `seecode` (domain `visuals`). Mapping an unfamiliar repo → `repo-map` (domain `tokens`).
+Tie-breakers: embeddedos-org repo → `eos-architecture` before any row here; org ADR numbers come from the org register, not from `architecture-decision-records`' local count. Broad review → `system-architect` first, then one specific skill for the weakest area. Architecture diagram → `seecode` (domain `visuals`). Mapping an unfamiliar repo → `repo-map` (domain `tokens`).
 
 No row fits: `node $NEXUS_HOME/scripts/find-skill.mjs "<task words>"`, load the top hit only if its description clearly fits.

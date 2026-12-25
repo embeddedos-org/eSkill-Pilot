@@ -3,7 +3,7 @@
 // Usage: node scripts/test.mjs   (exit 1 on any failure; needs node, git, rg, python3)
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -87,6 +87,29 @@ t("prcheck org issue forms and PR template", () => {
   if (r.code !== 1) throw new Error("the blank org PR template passed"); has(r.out, "no closing issue"); has(r.out, '"Summary" is empty');
 });
 
+t("archcheck: rules fire on a bad change, stay quiet on a good one", () => {
+  const d = mkdtempSync(join(tmpdir(), "arch-"));
+  try {
+    const g = (...a) => run("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@t", ...a]);
+    const put = (p, s) => { mkdirSync(dirname(join(d, p)), { recursive: true }); writeFileSync(join(d, p), s); };
+    const ac = (repo, ...a) => { try { return { code: 0, out: run("node", [S("eos-architecture/archcheck.mjs"), "-C", d, "--base", "HEAD", "--repo", repo, ...a]) }; } catch (e) { return { code: e.status, out: String(e.stdout) }; } };
+    const reset = () => { g("reset", "-q", "--hard"); g("clean", "-fdq"); };
+    g("init", "-q"); put("CMakeLists.txt", "add_test(test_old)\n"); put("core/eos/a.c", "int a;\n"); put("include/eos_image.h", "int h;\n"); g("add", "-A"); g("commit", "-qm", "i");
+    put("services/crypto/src/sha512.c", "int x;\n"); put("hal/src/hal_nrf52/gpio.c", "#define P0 0x50000000UL\n"); put("tests/test_new.c", "int t;\n");
+    put("third_party/lwip/a.c", "int l;\n"); put("CMakeLists.txt", "add_test(test_old)\nGIT_TAG master\n");
+    let r = ac("eos");
+    if (r.code !== 0) throw new Error("proposed rules must only warn: " + r.out);
+    for (const s of ["WARN CRYPTO", "WARN VENDOR-HAL", "WARN TEST-REG", "WARN PIN", "UPSTREAM is missing"]) has(r.out, s);
+    if (ac("eos", "--strict").code !== 1) throw new Error("--strict did not fail");
+    reset(); put("ai.c", "#include <eos/gpio.h>\n"); has(ac("eAI").out, "WARN ACTUATOR");
+    reset(); put("core/eos/a.c", "int b;\n"); has(ac("ebuild").out, "WARN SNAPSHOT");
+    reset(); put("include/eos_image.h", "int h2;\n"); has(ac("eBoot").out, "WARN FROZEN-ABI");
+    reset(); put("src/net.c", "int n;\n"); has(ac("eNet").out, "WARN CODE-HOME"); has(ac("embeddedos-stack").out, "WARN COMPOSER");
+    reset(); put("drivers/x.c", "int n;\n"); has(ac("eIPC").out, "WARN HAL-HOME");
+    reset(); put("hal/src/hal_nrf52/gpio.c", "#include <nrfx_gpiote.h>\n#define P0 0x50000000UL\n"); put("tests/test_new.c", "int t;\n"); put("CMakeLists.txt", "add_test(test_old)\nadd_test(test_new)\n");
+    r = ac("eos", "--strict"); if (r.code !== 0 || r.out.includes("FAIL")) throw new Error("clean change flagged: " + r.out);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
 t("regressions: logtrim CRLF, tail, long lines, --context 0", () => {
   const d = mkdtempSync(join(tmpdir(), "lt-"));
   try {

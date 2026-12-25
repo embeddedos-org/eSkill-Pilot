@@ -2,6 +2,11 @@
 
 Running log of decisions. Newest first. Keep each entry to a few lines.
 
+## 2026-12-24: eos-architecture (draft, needs owner approval)
+- New built-in `eos-architecture`: change-placement table, ADR rules and `archcheck.mjs`, which checks a diff against `rules.json`. Router and org-repos make it step 1 in org repos.
+- **Decision to confirm: strictness follows ratification.** Every ADR was Proposed on 2026-12-24, so rules warn; setting a rule to `accepted` makes it fail. `--strict` fails on all.
+- Fixed two spots in `secure-boot-review` that did not match eBoot ADR-020 and ADR-021. 194 routed.
+
 ## 2026-12-22: vc-fundraising suite (business domain)
 - Adopted `tjboudreaux/cc-skills-vc-fundraising` @ `dc227c8` (MIT, 151 stars) as suite `vc-fundraising`: routes `fundraising-narrative` and `investor-relations`. It is a Claude Code plugin; its 5 agent prompts are checked out (`agents/`) as one-per-step reference playbooks named in the card (needed for scoring, Q&A and a raise plan), its 6 slash commands are not. 193 routed.
 - **Decision: knowledge only, founder decides.** The card forbids invented metrics and sending anything to investors, and flags that upstream quotes statistics without sources. `investor-materials` (ECC) keeps one-pagers, memos and models; tie-breakers in `router/domains/business.md`.

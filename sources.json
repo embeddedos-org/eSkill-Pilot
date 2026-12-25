@@ -786,6 +786,10 @@
     {
       "name": "llm-evals",
       "path": "skills/llm-evals/CARD.md"
+    },
+    {
+      "name": "eos-architecture",
+      "path": "skills/eos-architecture/CARD.md"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # SkillPilot Nexus
 
-**One skill installed. 193 curated skills routed by domain, ~680 searchable. About 13,200 fewer tokens on every turn.**
+**One skill installed. 194 curated skills routed by domain, ~680 searchable. About 13,200 fewer tokens on every turn.**
 
 Agent Skills cost tokens in two ways. Each installed skill's *description* goes into every turn; its *body* loads only when the skill is used. Installing the 170 routed upstream skills directly would cost about 13.3k tokens per turn before you ask for anything. SkillPilot Nexus installs one router skill (about 120 tokens per turn). The router picks a domain, then one skill, and loads only that.
 
@@ -21,7 +21,7 @@ agent turn ── 1 description (~120 tok) ── task matches ── router (~1
 | visuals | `teardown`, `anatomy`, `factory`, `anima`, `tinycharts`, `seecode`, `algorithmic-art` | 6 single repos, anthropics |
 | engineering | `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `to-spec`, `mcp-builder` | superpowers, mattpocock, openai, anthropics |
 | delivery | `issue-to-pr`, `ziw-triage`, `ziw-implement`, `ziw-pr`, `ziw-code-review`, `pr-reviewer`, `pr-queue-digest`, `using-git-worktrees` | built in, zaks, gh-skills, mattpocock, superpowers, openai |
-| architecture | `system-architect`, `api-design`, `database-migrations`, `fastapi-patterns`, `golang-patterns`, `kubernetes-patterns` | built in, ECC, mattpocock |
+| architecture | `eos-architecture`, `system-architect`, `api-design`, `database-migrations`, `fastapi-patterns`, `golang-patterns`, `kubernetes-patterns` | built in, ECC, mattpocock |
 | embedded | `embedded-c-review`, `secure-boot-review`, `ebuild`, `eosim`, `cmake`, `zephyr`, `linker-scripts`, `fuzzing`, `valgrind` | built in (org), lowlevel, ECC |
 | hardware | `use-kicad-cli`, `cad-pcb`, `systemverilog`, `fpga` | FradSer/dotclaude, text-to-cad, Mindrally |
 | languages | `python-patterns`, `typescript-patterns`, `rust-patterns`, `django-patterns`, `swiftui-patterns`, `bash-scripting` | ECC, Mindrally |
@@ -49,6 +49,7 @@ Full rows with folders and body costs: [router/domains/](router/domains/). Depar
 
 | Skill | Does |
 |---|---|
+| `eos-architecture` | where a change belongs, which ADR binds it, and `archcheck.mjs` to check a diff |
 | `embedded-c-review` | C11/C99 firmware review checklist + each repo's host-test commands |
 | `secure-boot-review` | eBoot/eFirmware/eSec/eIPC: verify-before-use, keys, rollback, A/B, AES-GCM, layout parity |
 | `ebuild` | drive and debug ebuild (`build.yaml`), read its test results correctly |

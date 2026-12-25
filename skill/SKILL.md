@@ -30,7 +30,7 @@ Loads ONE skill on demand. Read nothing else in this repo unless a step says so.
 
 - Not one of these: this router does not apply. Stop and work normally.
 - The user names a department or role (Finance, HR, Marketing...): read `router/departments.md` for its domains and approval rules.
-- Working in an embeddedos-org repo (eos, eBoot, ebuild, EoSim...): read `router/org-repos.md` for its domains and first skills.
+- Working in an embeddedos-org repo (eos, eBoot, ebuild, EoSim...): read `router/org-repos.md` for its domains and first skills. **Before writing code or a design there, step 1 is always `skills/eos-architecture/CARD.md`**; its rules override any other skill.
 - Two domains fit: take the one that produces the deliverable. Still unclear: ask one short question.
 - Token-saving rows apply only when their condition holds (long log, unfamiliar repo...), not to every task. A long log or big diff is attached to another task: first cut it with `log-trim`/`diffmap` (domain tokens), then route the task itself.
 - Small edit in a file you already know: no skill needed.
