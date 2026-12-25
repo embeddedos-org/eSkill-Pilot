@@ -22,6 +22,28 @@ eSkill-Pilot inherits the org's governance from [embeddedos-org/.github](https:/
 - **Workflow names:** only `ci.yml`, `pr-policy.yml`, `codeql.yml`, `scorecard.yml`, `scheduled.yml`, `release.yml`, `docs.yml` are allowed (`governance/workflows.json`). The org checker rejects the old `pr-requirements.yml` (checked locally).
 - **Pin:** eSkill-Pilot pins `d676dde` (org master on 2026-12-16); eos and ebuild pin `9c70a24`, which does not contain `reusable-workflow-guard.yml`.
 
+## Task gate on GitHub (not applied; repository admin)
+
+`taskgate.mjs` guides agents and people locally. To make GitHub refuse a change with no task, require a pull request and the `Linked Issue Gate` check on the default branch.
+
+State of the public repos' workflow files, read 2026-12-25 (`www.embeddedos.org` is private and was not read):
+
+| Repos | State | Do |
+|---|---|---|
+| eSkill-Pilot, eos, eBoot, ebuild | have a job named `Linked Issue Gate` | apply the ruleset |
+| eBooks, eFPGA, epu, eSyncBridge-Agents | no linked-issue workflow found | add `pr-policy.yml` (copy this repo's), then apply |
+| the other public repos | run a linked-issue check without that job name | add the `linked-issue-gate` job from this repo's `pr-policy.yml`, then apply |
+
+```bash
+gh api repos/embeddedos-org/<repo>/rulesets        # look at what exists first
+gh api -X POST repos/embeddedos-org/<repo>/rulesets --input skills/issue-to-pr/task-gate-ruleset.json
+```
+
+- The payload has not been tested. Start with eSkill-Pilot: a test PR without `Fixes #N` must be blocked.
+- Apply it only where the check already reports on pull requests; otherwise every PR waits forever.
+- It also stops direct pushes to the default branch, including from bots.
+- GitHub checks that a PR closes an issue. "One PR per issue" and "the issue is complete" are checked only by `taskgate.mjs`.
+
 ## Branch ruleset (not applied)
 
 Proposed payload for `gh api -X POST repos/embeddedos-org/eSkill-Pilot/rulesets --input ruleset.json`. Not applied or tested.

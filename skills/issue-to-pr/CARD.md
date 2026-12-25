@@ -19,6 +19,8 @@ Applies to every change in an org repo, however small. Reading, answering and re
 
 Other work found on the way: a new task, not extra commits here. The user changes the scope: update the issue first, then the code. A change across several repos: one issue and one PR in each, linked to a parent issue. A security vulnerability: never an issue; follow `SECURITY.md`.
 
+`taskgate.mjs` runs on the contributor's machine and cannot block a push. The GitHub side is an admin's job: `CORE/DELIVERY.md`, "Task gate on GitHub".
+
 ## Stages (one skill per stage; rows in `router/domains/delivery.md`)
 
 | Stage | Skill | Output |
