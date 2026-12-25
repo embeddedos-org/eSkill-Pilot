@@ -14,8 +14,8 @@ Experimental. 83 board ports, most only a memory map; 13 implement `jump`, 3 imp
 2. **Parser safety:** header and TLV lengths bounded before use; total size ≤ slot size; offsets cannot overflow; fuzz the parser after any change (`fuzzing`).
 3. **No bypass:** signature and recovery-command checks cannot be compiled out (eBoot guarantees this; keep it so); debug/test paths gated by build type.
 4. **Keys:** release builds need `EBLDR_PRODUCTION_KEY`; the RFC 8032 test key appears only in `Debug`/bring-up; `EBLDR_ALLOW_DEV_KEY=ON` only for CI cross-compiles that never reach a device; no private key in the repo (run `gitleaks`).
-5. **Rollback:** version compared to a monotonic counter; counter advanced only after the new image boots successfully; no counter ⇒ verification fails closed unless the build explicitly opts out (and the PR says why).
-6. **A/B and recovery:** a failed or unconfirmed image falls back to the other slot; the boot control block survives power loss mid-update; recovery commands authenticated.
+5. **Rollback:** evaluated only after the signature passes (eBoot ADR-020, Proposed); version compared to a monotonic counter; counter advanced only after the new image boots successfully; no counter ⇒ verification fails closed unless the build explicitly opts out (and the PR says why).
+6. **A/B and recovery:** a failed or unconfirmed image falls back to the other slot; the boot control block survives power loss mid-update; recovery commands authenticated, except `INFO`, which stays open by design (eBoot ADR-021, Proposed); `LOG` stays authenticated.
 7. **Updates:** AES-GCM tag verified before plaintext is used or written as final; nonce never reused per key; streaming decrypt does not expose unauthenticated plaintext.
 8. **Comparisons and secrets:** digest/MAC/tag compares are constant time; key material zeroized after use; no secret in logs.
 9. **Layout parity:** eFirmware's header keeps eBoot's field offsets (`efw_abi` pins the layout); a change to one needs the other.

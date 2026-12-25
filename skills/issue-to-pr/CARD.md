@@ -1,10 +1,25 @@
 # issue-to-pr (built in)
 
-Folder: `skills/issue-to-pr` · script: `prcheck.mjs` (node, no dependencies)
+Folder: `skills/issue-to-pr` · scripts: `taskgate.mjs`, `prcheck.mjs` (node, no dependencies)
 
 - **What:** The delivery path for embeddedos-org repos, on top of the org's own governance (`org-ci`): the org issue forms and PR template, enforced in CI by the org linked-issue policy. `prcheck.mjs` pre-checks an issue or PR body locally, including requirement IDs the org policy does not check.
 - **Use for:** Writing an issue a developer or agent can implement without guessing; checking a PR body before asking for review; knowing which skill handles each stage.
 - **Not for:** Merging (a maintainer merges after checks and review). Changing org templates (a PR to `embeddedos-org/.github`).
+
+## Hard rule: task first, then one issue, one branch, one PR
+
+Applies to every change in an org repo, however small. Reading, answering and reviewing need no task.
+
+1. **Task.** Before touching a file, write the task: problem, outcome, `AC-` criteria, scope. Look for an open issue or PR that already covers it; if one exists, that is the task.
+2. **Issue.** Show the task to the user and ask once for approval to create the issue, push the branch and open the draft PR. No approval → stop.
+3. **Branch.** `<type>/<issue>-<slug>`, e.g. `fix/42-uart-timeout`, from the default branch.
+4. **Gate.** `node $SKILL_DIR/taskgate.mjs -C <repo>` must print PASS before the first edit and again before each push (needs `gh`, signed in; add `--issue N` on an older branch without the number). STOP or exit 2 → change nothing, fix the cause.
+5. **PR.** One draft PR with `Fixes #<issue>`. All further work, review fixes and CI fixes go to that branch. Never open a second PR for the same issue.
+6. **Finish.** Done = every `AC-` has evidence, checks are green and the PR is ready for review. Do not start another task before that, unless the user pauses this one.
+
+Other work found on the way: a new task, not extra commits here. The user changes the scope: update the issue first, then the code. A change across several repos: one issue and one PR in each, linked to a parent issue. A security vulnerability: never an issue; follow `SECURITY.md`.
+
+`taskgate.mjs` runs on the contributor's machine and cannot block a push. The GitHub side is an admin's job: `CORE/DELIVERY.md`, "Task gate on GitHub".
 
 ## Stages (one skill per stage; rows in `router/domains/delivery.md`)
 

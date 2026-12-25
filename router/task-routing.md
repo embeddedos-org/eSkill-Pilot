@@ -77,6 +77,9 @@ Expected route for sample prompts. Use as a manual eval set: give the prompt to 
 | "PR #14 has 15 review comments, work through them" | `pr-feedback-handler` |
 | "What in our PR queue needs me today?" | `pr-queue-digest` |
 | "Triage the new issues and outside PRs that came in this week" | `matt-triage` |
+| "Add an nRF52 HAL to eos" | `eos-architecture` first, then the tool skill |
+| "Which repo should this TLS code go in?" | `eos-architecture` |
+| "Does this eBoot PR follow our architecture?" | `eos-architecture` |
 | "Review this eos scheduler diff for undefined behavior and ISR safety" | `embedded-c-review` |
 | "Check eBoot's new rollback counter change before I merge it" | `secure-boot-review` |
 | "ebuild test says no tests were found in eAI, why?" | `ebuild` |

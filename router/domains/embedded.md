@@ -30,6 +30,6 @@ Org repos: `router/org-repos.md`. One skill per step: a review or org-workflow s
 | MISRA C:2012 pass with cppcheck's addon, deviation record (no compliance claim) | `misra-check` | `skills/misra-check` | ~0.4k |
 | Quantize a model for on-device use (GGUF/llama.cpp, ONNX Runtime) and measure the loss | `model-quantization` | `skills/model-quantization` | ~0.5k |
 
-Tie-breakers: review → `embedded-c-review`; running clang-tidy/cppcheck → `static-analysis`; sanitizer runs → `sanitizers`. Simulation: `eosim` for org targets, `qemu-embedded-simulation` otherwise. Flashing, erasing, OTP or debug-lock writes on hardware: always ask first. Boards, RTL, FPGA: `router/domains/hardware.md`.
+Org repos: `eos-architecture` (domain `architecture`) comes first; it overrides upstream advice such as register-level drivers. Tie-breakers: review → `embedded-c-review`; running clang-tidy/cppcheck → `static-analysis`; sanitizer runs → `sanitizers`. Simulation: `eosim` for org targets, `qemu-embedded-simulation` otherwise. Flashing, erasing, OTP or debug-lock writes on hardware: always ask first. Boards, RTL, FPGA: `router/domains/hardware.md`.
 
 No row fits: `node $NEXUS_HOME/scripts/find-skill.mjs "<task words>"` (the other 132 `lowlevel` skills: kernel, profilers, Rust, ELF, DMA, SPI/I2C...).

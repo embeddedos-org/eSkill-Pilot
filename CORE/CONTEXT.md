@@ -2,7 +2,7 @@
 
 **SkillPilot Nexus** is a local-first router for Agent Skills. It installs one skill (`skillpilot-nexus`) into the agent's skills directory and keeps the real skills in `vendor/`, fetched at pinned commits. The agent pays for one short description per turn; on a matching task it reads the router, one domain index, and one skill body.
 
-Routing is two-level: `skill/SKILL.md` picks one of 11 domains, `router/domains/<domain>.md` lists curated skills with folder and cost, and `scripts/find-skill.mjs` searches every installed skill for the long tail. The full list of sources and licenses is in `sources.json` and [../THIRD_PARTY.md](../THIRD_PARTY.md); the table below lists the first sources only.
+Routing is two-level: `skill/SKILL.md` picks one of 15 domains, `router/domains/<domain>.md` lists curated skills with folder and cost, and `scripts/find-skill.mjs` searches every installed skill for the long tail. The full list of sources and licenses is in `sources.json` and [../THIRD_PARTY.md](../THIRD_PARTY.md); the table below lists the first sources only.
 
 ## Skills
 

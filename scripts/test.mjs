@@ -3,8 +3,8 @@
 // Usage: node scripts/test.mjs   (exit 1 on any failure; needs node, git, rg, python3)
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, readFileSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import { join, dirname, basename } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
@@ -87,6 +87,60 @@ t("prcheck org issue forms and PR template", () => {
   if (r.code !== 1) throw new Error("the blank org PR template passed"); has(r.out, "no closing issue"); has(r.out, '"Summary" is empty');
 });
 
+t("archcheck: rules fire on a bad change, stay quiet on a good one", () => {
+  const d = mkdtempSync(join(tmpdir(), "arch-"));
+  try {
+    const g = (...a) => run("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@t", ...a]);
+    const put = (p, s) => { mkdirSync(dirname(join(d, p)), { recursive: true }); writeFileSync(join(d, p), s); };
+    const ac = (repo, ...a) => { try { return { code: 0, out: run("node", [S("eos-architecture/archcheck.mjs"), "-C", d, "--base", "HEAD", "--repo", repo, ...a]) }; } catch (e) { return { code: e.status, out: String(e.stdout) }; } };
+    const reset = () => { g("reset", "-q", "--hard"); g("clean", "-fdq"); };
+    g("init", "-q"); put("CMakeLists.txt", "add_test(test_old)\n"); put("core/eos/a.c", "int a;\n"); put("include/eos_image.h", "int h;\n"); g("add", "-A"); g("commit", "-qm", "i");
+    put("services/crypto/src/sha512.c", "int x;\n"); put("hal/src/hal_nrf52/gpio.c", "#define P0 0x50000000UL\n"); put("tests/test_new.c", "int t;\n");
+    put("third_party/lwip/a.c", "int l;\n"); put("CMakeLists.txt", "add_test(test_old)\nGIT_TAG master\n");
+    let r = ac("eos");
+    if (r.code !== 0) throw new Error("proposed rules must only warn: " + r.out);
+    for (const s of ["WARN CRYPTO", "WARN VENDOR-HAL", "WARN TEST-REG", "WARN PIN", "UPSTREAM is missing"]) has(r.out, s);
+    if (ac("eos", "--strict").code !== 1) throw new Error("--strict did not fail");
+    reset(); put("ai.c", "#include <eos/gpio.h>\n"); has(ac("eAI").out, "WARN ACTUATOR");
+    reset(); put("core/eos/a.c", "int b;\n"); has(ac("ebuild").out, "WARN SNAPSHOT");
+    reset(); put("include/eos_image.h", "int h2;\n"); has(ac("eBoot").out, "WARN FROZEN-ABI");
+    reset(); put("src/net.c", "int n;\n"); has(ac("eNet").out, "WARN CODE-HOME"); has(ac("embeddedos-stack").out, "WARN COMPOSER");
+    reset(); put("drivers/x.c", "int n;\n"); has(ac("eIPC").out, "WARN HAL-HOME");
+    reset(); put("hal/src/hal_nrf52/gpio.c", "#include <nrfx_gpiote.h>\n#define P0 0x50000000UL\n"); put("tests/test_new.c", "int t;\n"); put("CMakeLists.txt", "add_test(test_old)\nadd_test(test_new)\n");
+    put("tests/test_abi.c", "int t;\n"); put("tests/CMakeLists.txt", "foreach(_t abi crc)\n  add_executable(t_${_t} test_${_t}.c)\nendforeach()\n");
+    put("kernel/src/k.c", "#include <eos/hal.h>\n#include <eos/eos_config.h>\n"); put("hal/include/eos/hal.h", "int h;\n"); put("include/eos/eos_config.h", "int c;\n");
+    r = ac("eos", "--strict"); if (r.code !== 0 || r.out.includes("FAIL")) throw new Error("clean change flagged: " + r.out);
+    put("net/include/eos/net.h", "int n;\n"); put("kernel/src/k.c", "#include <eos/net.h>\n"); put("hal/src/h.c", "#include <eos/kernel.h>\n"); put("kernel/include/eos/kernel.h", "int k;\n");
+    r = ac("eos"); has(r.out, "kernel includes eos/net.h from net"); has(r.out, "hal includes eos/kernel.h from kernel");
+    const rules = JSON.parse(readFileSync(S("eos-architecture/rules.json"), "utf8")); rules.rules.LAYER.status = "accepted";
+    const rf = join(d, "..", basename(d) + "-rules.json"); writeFileSync(rf, JSON.stringify(rules));
+    r = ac("eos", "--rules", rf); rmSync(rf); if (r.code !== 1) throw new Error("accepted rule did not fail"); has(r.out, "FAIL LAYER");
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+t("taskgate: one task, one issue, one branch, one PR", () => {
+  const d = mkdtempSync(join(tmpdir(), "tg-"));
+  try {
+    const repo = join(d, "repo"), bin = join(d, "bin"); mkdirSync(repo); mkdirSync(bin);
+    const g = (...a) => run("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", ...a]);
+    g("init", "-q", "-b", "master"); g("commit", "-q", "--allow-empty", "-m", "i"); g("remote", "add", "origin", "https://github.com/embeddedos-org/eos.git");
+    writeFileSync(join(bin, "gh"), `#!/usr/bin/env node\nconst fs=require("fs"),p=process.argv[3];const f=p.includes("/pulls")?"pulls":"issue";try{process.stdout.write(fs.readFileSync(${JSON.stringify(d)}+"/"+f+".json"))}catch{console.error("HTTP 404");process.exit(1)}\n`, { mode: 0o755 });
+    const set = (f, v) => writeFileSync(join(d, f + ".json"), JSON.stringify(v));
+    const tg = (...a) => { try { return { code: 0, out: run("node", [S("issue-to-pr/taskgate.mjs"), "-C", repo, ...a], { env: { ...process.env, PATH: bin + ":" + process.env.PATH } }) }; } catch (e) { return { code: e.status, out: String(e.stdout) + String(e.stderr) }; } };
+    const want = (r, code, s) => { if (r.code !== code) throw new Error(`exit ${r.code}, want ${code}: ${r.out}`); has(r.out, s); };
+    const body = readFileSync("tests/fixtures/delivery/issue-feature.md", "utf8");
+    want(tg("--offline"), 1, "on master");
+    g("switch", "-qc", "fix-something"); want(tg("--offline"), 1, "no issue for this work");
+    g("switch", "-qc", "fix/42-uart"); want(tg(), 2, "cannot read");
+    set("issue", { state: "open", title: "T", body }); set("pulls", []); want(tg(), 0, 'Fixes #42');
+    set("issue", { state: "closed", title: "T", body }); want(tg(), 1, "#42 is closed");
+    set("issue", { state: "open", title: "T", body: "do it" }); want(tg(), 1, "not ready to build");
+    set("issue", { state: "open", title: "T", body });
+    const pr = (number, ref, b) => ({ number, body: b, head: { ref, repo: { full_name: "embeddedos-org/eos" } } });
+    set("pulls", [pr(50, "fix/42-uart", "Fixes #42")]); want(tg(), 0, "keep working in PR #50");
+    set("pulls", [pr(51, "fix/42-other", "Fixes #42")]); want(tg(), 1, "finish the work there");
+    set("pulls", [pr(52, "fix/42-uart", "Fixes #420")]); want(tg(), 1, "does not close #42");
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
 t("regressions: logtrim CRLF, tail, long lines, --context 0", () => {
   const d = mkdtempSync(join(tmpdir(), "lt-"));
   try {
@@ -174,6 +228,7 @@ t("find-skill ranks expected skill first (needs vendor/)", () => {
     "bootloader signed image rollback review": "secure-boot-review", "eosim simulation firmware qemu renode": "eosim",
     "linker script region overflowed": "linker-scripts", "kicad drc gerber export": "use-kicad-cli", "org workflow allowlist linked issue sbom": "org-ci",
     "k6 load test api latency": "load-testing", "gguf quantize llama.cpp perplexity": "model-quantization", "misra cppcheck deviation": "misra-check",
+    "which layer may depend on kernel": "eos-architecture", "which repo does this code belong in architecture": "eos-architecture",
     "investor update monthly board deck": "investor-relations", "pitch narrative why now earned secret": "fundraising-narrative",
     "hazard log fmea traceability": "functional-safety-docs", "dependency license copyleft": "license-compliance", "llm eval set regression rag": "llm-evals" };
   for (const [q, want] of Object.entries(cases)) {

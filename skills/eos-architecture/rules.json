@@ -1,0 +1,22 @@
+{
+  "$comment": "Architecture rules used by archcheck.mjs and CARD.md. 'status' mirrors the ADR register: 'proposed' reports a WARN, 'accepted' reports a FAIL (exit 1). Change a status only in the PR that follows the ADR's ratification.",
+  "sources": {
+    "org": "embeddedos-org/.github@c862ccc14d022b09625fa0c5ca5285ec6e35e229 (branch docs/ecosystem-v10-2-1, not merged on 2026-12-24)",
+    "eos": "embeddedos-org/eos@f1c210c docs/adr",
+    "eBoot": "embeddedos-org/eBoot@9e34e24 docs/adr"
+  },
+  "rules": {
+    "LAYER": { "adr": "eos architecture.md section 3", "status": "proposed", "text": "In eos, kernel, drivers, net and power use only hal and the shared include/; hal uses none of them. Services sit on top. Same direction as target_link_libraries." },
+    "CRYPTO": { "adr": "ADR-012", "status": "proposed", "text": "No new hand-written or pasted crypto primitive. eos uses Mbed TLS through PSA; eBoot links a verify-only subset." },
+    "VENDOR-HAL": { "adr": "ADR-015", "status": "proposed", "text": "A new chip family is a thin adapter over CMSIS and the vendor SDK. Register-level drivers only where no SDK exists, recorded in the board profile." },
+    "THIRD-PARTY": { "adr": "ADR-017", "status": "proposed", "text": "External source lives only in third_party/<name>/ with UPSTREAM and LICENSE, and a new dependency needs an ADR." },
+    "PIN": { "adr": "ADR-017", "status": "proposed", "text": "Fetched dependencies are pinned to a tag or SHA, never to a branch." },
+    "TEST-REG": { "adr": "ADR-018", "status": "proposed", "text": "Every C test file is referenced by a CMakeLists.txt." },
+    "SNAPSHOT": { "adr": "ADR-019", "status": "proposed", "text": "ebuild/core/eos and ebuild/core/eboot are copies. Fix the source repository, then move the pin in core/UPSTREAM.yaml." },
+    "COMPOSER": { "adr": "ADR-203", "status": "proposed", "text": "embeddedos-stack pins versions and holds no product code." },
+    "HAL-HOME": { "adr": "ADR-206", "status": "proposed", "text": "HAL and drivers live in eos/hal and eos/drivers, not in other repositories." },
+    "ACTUATOR": { "adr": "ADR-207", "status": "proposed", "text": "AI, agent and workflow code has no direct route to a HAL or actuator. It sends a request; the controller decides." },
+    "CODE-HOME": { "adr": "ADR-207", "status": "proposed", "text": "eNet and eSec hold design only. Code goes to eos/net and eos/services/{crypto,security} until their move criteria are met." },
+    "FROZEN-ABI": { "adr": "ADR-207", "status": "proposed", "text": "The firmware image header (EC16) and boot handoff (EC15) are frozen until eBoot, eos and eFirmware name one authority together." }
+  }
+}

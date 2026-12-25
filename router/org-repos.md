@@ -1,6 +1,6 @@
 # embeddedos-org repos → domains → first skills
 
-Read when working in an embeddedos-org repository. It narrows the domains; "First skills" are typical starting points, and a domain row that fits the task better wins. Repo facts from `gh repo list embeddedos-org` and each README, 2026-12-16 (31 repos). Org-wide rules for every repo: `org-ci` (linked issue, allowed workflows, Conventional Commits) and `honest-status` (claims match evidence). Vulnerabilities: private email per `SECURITY.md`, never a public issue.
+Read when working in an embeddedos-org repository. It narrows the domains; "First skills" are typical starting points, and a domain row that fits the task better wins. Repo facts from `gh repo list embeddedos-org` and each README, 2026-12-16 (31 repos). Org-wide rules for every repo: **`issue-to-pr` (hard rule: task → issue → one branch → one PR; `taskgate.mjs` must PASS before the first edit)**, `eos-architecture` (next step of any code or design change; run its `archcheck.mjs` before the PR), `org-ci` (linked issue, allowed workflows, Conventional Commits) and `honest-status` (claims match evidence). Vulnerabilities: private email per `SECURITY.md`, never a public issue.
 
 | Repo | Stack | Domains | First skills |
 |---|---|---|---|
@@ -14,11 +14,11 @@ Read when working in an embeddedos-org repository. It narrows the domains; "Firs
 | EoSim | Python simulator + MCP server | embedded, engineering, languages | `eosim`, `mcp-server-patterns`, `python-testing` |
 | EoStudio | Python Tkinter IDE (experimental) | engineering | `python-testing` |
 | eIPC | Go IPC + C SDK (HMAC, tokens, TLS) | architecture, embedded | `golang-patterns`, `secure-boot-review` (crypto items), `security-threat-model` |
-| eSec | security framework (planned) | quality | `security-threat-model`, `honest-status` |
+| eSec | policy and design only; code lives in `eos/services/{crypto,security}` | quality | `eos-architecture`, `security-threat-model`, `honest-status` |
 | eDB | Python multi-model DB on SQLite | architecture | `fastapi-patterns`, `database-migrations`, `python-testing` |
 | eVera | Python/FastAPI multi-agent assistant | architecture, engineering | `fastapi-patterns`, `dispatching-parallel-agents`, `python-testing` |
 | eFlow | Python dataflow prototype + MCP | engineering | `mcp-server-patterns`, `python-testing` |
-| eNet | networking design record | architecture | `system-architect`, `honest-status` |
+| eNet | networking design record; code lives in `eos/net` | architecture | `eos-architecture`, `honest-status` |
 | eSyncBridge-Agents | Python chat sync | architecture | `fastapi-patterns`, `python-testing` |
 | eOffice | 11 React/TS apps | frontend, languages, quality | `react-best-practices`, `typescript-patterns`, `react-testing`, `accessibility` |
 | eApps | app catalog monorepo, static site | frontend, languages, quality | `react-testing`, `web-qa` |
